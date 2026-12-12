@@ -78,6 +78,31 @@
             border-radius: 10px; background: var(--paper); border: 1px dashed var(--leave); color: var(--leave); font-size: .875rem; font-weight: 600; }
   .center { text-align: center; color: var(--muted); margin: 15vh 0; }
   .uid { display: block; margin: 6px 0 10px; color: var(--ink); user-select: all; word-break: break-all; font-size: .875rem; }
+
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .look { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .look span { font-size: .75rem; color: var(--leave); font-weight: 600; }
+  .look .row { display: flex; gap: 6px; }
+  .look input { width: 7.5rem; padding: .4rem .55rem; border: 1px dashed var(--leave); border-radius: 8px; background: var(--paper); font-size: .875rem; }
+  .look button { border: 0; border-radius: 8px; padding: .4rem .7rem; background: var(--leave); color: #fff; font-weight: 600; font-size: .875rem; cursor: pointer; }
+  .req { margin-top: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .req .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .req .who { font-weight: 600; }
+  .req .meta { color: var(--muted); font-size: .8125rem; }
+  .req .what { margin: 8px 0 0; font-size: .9375rem; }
+  .req .why { margin: 4px 0 0; color: var(--muted); font-size: .875rem; }
+  .req .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .req .acts button { padding: .55rem; border-radius: 8px; border: 0; font-weight: 600; color: #fff; cursor: pointer; }
+  .req .acts .yes { background: var(--present); } .req .acts .no { background: var(--absent); }
+  .req button:disabled { opacity: .4; cursor: default; }
+  .pill { font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 20px; background: color-mix(in srgb, var(--late) 16%, var(--paper)); color: var(--late); }
+  .done { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .undo, .editbtn { background: none; border: 0; padding: 0; text-decoration: underline; font-size: .8125rem; cursor: pointer; }
+  .undo { color: var(--muted); } .editbtn { color: var(--leave); }
+  .edit { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+  .edit label { margin: 0 0 4px; }
+  .edit .save { grid-column: 1 / -1; padding: .5rem; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; cursor: pointer; }
+  .t-off { color: var(--leave); }
 </style>
 </head>
 <body>
@@ -89,6 +114,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxloqru6b72QwmRjgmlqHte
 const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 let token = '', data = null, mine = null, lookup = '', tab = 'form', notice = null, busy = false;
+let ttab = 'wait', editing = null, picks = {};
 let form = { code: '', type: 'ลาป่วย', week: '', reason: '' };
 
 async function api(body) {
@@ -109,9 +135,7 @@ function weeksFor() {
 
 function adminBox() {
   if (data.viewAs) return `<div class="banner"><span>กำลังดูหน้าจอของนักศึกษา (ดูอย่างเดียว)</span><button class="back" id="back">กลับ</button></div>`;
-  if (!data.admin) return '';
-  return `<div class="admin"><p>ผู้สอน: ดูหน้าจอนักศึกษา</p>
-    <div class="row"><input id="lookup" inputmode="numeric" placeholder="รหัสนักศึกษา" value="${esc(lookup)}"><button id="view">ดู</button></div></div>`;
+  return '';
 }
 
 function formPanel() {
@@ -149,7 +173,73 @@ function historyPanel() {
     : '<li class="empty" style="display:block">ยังไม่มีประวัติการลา</li>'}</ul></section>`;
 }
 
+function reqCard(r) {
+  const T = data.teacher;
+  const wait = r.status === 'รอพิจารณา';
+  const opts = T.weekOpts[r.code + '|' + r.sec] || [];
+  const needWeek = wait && !r.week;
+  const pick = picks[r.row] || '';
+  return `<div class="req">
+    <div class="top"><span class="who">${esc(r.name || r.sid)}</span><span class="meta">${esc(r.sid)} · Sec ${esc(r.sec)}</span></div>
+    <p class="what"><b class="${r.type === 'ลาราชการ' ? 't-off' : ''}">${esc(r.type)}</b> · ${esc(r.code)} · ${r.week ? esc(r.label) : '<span class="pill">ยังไม่ระบุ Week</span>'}</p>
+    <p class="why">${esc(r.reason || '-')}</p>
+    <p class="meta" style="margin:4px 0 0">ยื่น ${esc(r.createdAt)}${r.fromForm ? ' · ฟอร์มเดิม' : ''}${r.note ? ' · ' + esc(r.note) : ''} ·
+      <button class="editbtn" data-edit="${r.row}">${editing === r.row ? 'ปิด' : 'แก้ไขประเภท/Week'}</button></p>
+    ${editing === r.row ? `<div class="edit">
+      <div><label>ประเภท</label><select id="et">${['ลาป่วย', 'ลากิจ', 'ลาราชการ'].map(t => `<option ${t === r.type ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div><label>Week</label><select id="ew"><option value="">— เลือก —</option>${opts.map(w => `<option value="${w.week}" ${String(w.week) === String(r.week) ? 'selected' : ''}>${esc(w.label)}</option>`).join('')}</select></div>
+      <button class="save" data-save="${r.row}" ${busy ? 'disabled' : ''}>บันทึกการแก้ไข</button></div>` : ''}
+    ${needWeek && editing !== r.row ? `<label>เลือก Week ก่อนอนุมัติ</label>
+      <select data-pick="${r.row}"><option value="">— เลือก —</option>${opts.map(w => `<option value="${w.week}" ${String(pick) === String(w.week) ? 'selected' : ''}>${esc(w.label)}</option>`).join('')}</select>` : ''}
+    ${wait ? `<div class="acts"><button class="yes" data-act="อนุมัติ" data-row="${r.row}" ${busy || (needWeek && !pick) ? 'disabled' : ''}>อนุมัติ</button><button class="no" data-act="ไม่อนุมัติ" data-row="${r.row}" ${busy ? 'disabled' : ''}>ไม่อนุมัติ</button></div>`
+           : `<div class="done"><span class="${stTxt(r.status)}" style="font-weight:600">${esc(r.status)}</span><button class="undo" data-act="รอพิจารณา" data-row="${r.row}" ${busy ? 'disabled' : ''}>เปลี่ยนเป็นรอพิจารณา</button></div>`}
+  </div>`;
+}
+
+function renderTeacher() {
+  const T = data.teacher;
+  const pending = T.requests.filter(r => r.status === 'รอพิจารณา').length;
+  const list = T.requests.filter(r => ttab === 'wait' ? r.status === 'รอพิจารณา' : r.status !== 'รอพิจารณา');
+  app.innerHTML = `
+    <div class="head">
+      <header><p>ระบบลา · ${esc(T.term)}</p><h1>${esc(T.name)}</h1><p>ผู้สอน</p></header>
+      <div class="look"><span>ดูหน้าจอนักศึกษา</span><div class="row"><input id="lookup" inputmode="numeric" placeholder="รหัสนักศึกษา" value="${esc(lookup)}"><button id="view">ดู</button></div></div>
+    </div>
+    <nav class="tabs">
+      <button data-ttab="wait" aria-selected="${ttab === 'wait'}">รออนุมัติ${pending ? ' (' + pending + ')' : ''}</button>
+      <button data-ttab="done" aria-selected="${ttab === 'done'}">อนุมัติแล้ว</button>
+    </nav>
+    ${msgBox()}
+    ${list.length ? list.map(reqCard).join('') : `<p class="center" style="margin:10vh 0">${ttab === 'wait' ? 'ไม่มีใบลารออนุมัติ' : 'ยังไม่มีรายการ'}</p>`}`;
+  bind();
+  document.querySelectorAll('[data-ttab]').forEach(b => b.onclick = () => { ttab = b.dataset.ttab; editing = null; notice = null; renderTeacher(); });
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const r = Number(b.dataset.edit); editing = editing === r ? null : r; renderTeacher(); });
+  document.querySelectorAll('[data-pick]').forEach(x => x.onchange = () => { picks[x.dataset.pick] = x.value; renderTeacher(); });
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const row = Number(b.dataset.row);
+    const body = { status: b.dataset.act };
+    if (picks[row]) body.week = picks[row];
+    decide(row, body);
+  });
+  document.querySelectorAll('[data-save]').forEach(b => b.onclick = () => {
+    const row = Number(b.dataset.save);
+    decide(row, { type: document.getElementById('et').value, week: document.getElementById('ew').value });
+  });
+}
+
+async function decide(row, body) {
+  const r = data.teacher.requests.find(x => x.row === row);
+  busy = true; notice = null; renderTeacher();
+  try {
+    const res = await api(Object.assign({ action: 'decide', row: r.row, ts: r.ts, sid: r.sid }, body));
+    if (res.ok) { data.teacher = res.teacher; mine = data; editing = null; delete picks[row]; }
+    else notice = { ok: false, text: res.message };
+  } catch (e) { notice = { ok: false, text: 'บันทึกไม่สำเร็จ กรุณาลองใหม่' }; }
+  busy = false; renderTeacher();
+}
+
 function render() {
+  if (data.teacher && !data.viewAs) { renderTeacher(); return; }
   if (!data.registered && !data.viewAs) {
     app.innerHTML = adminBox() + msgBox()
       + `<p class="center">บัญชี LINE นี้ยังไม่ได้ลงทะเบียนรหัสนักศึกษา<br>กรุณาลงทะเบียนก่อน แล้วเปิดหน้านี้ใหม่`
