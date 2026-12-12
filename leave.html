@@ -128,6 +128,8 @@
   .res button { display: block; width: 100%; text-align: left; padding: 7px 10px; border: 0; border-top: 1px solid var(--line); background: var(--paper); font-size: .88rem; }
   .res button:first-child { border-top: 0; }
   .picked { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: var(--sel); font-size: .88rem; display: flex; justify-content: space-between; gap: 8px; }
+  .viewas { display: flex; align-items: center; gap: 10px; background: var(--film); color: #fff; border-radius: 10px; padding: 9px 12px; font-size: .85rem; margin-bottom: 12px; }
+  .viewas button { margin-left: auto; background: #fff; color: var(--film); border: 0; border-radius: 6px; padding: 4px 10px; font-weight: 700; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--film); color: #fff; padding: 10px 16px;
            border-radius: 10px; font-size: .9rem; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 40; max-width: 90vw; text-align: center; }
   .toast.on { opacity: 1; }
@@ -192,7 +194,7 @@
     if (!me.teacher && !me.student) return renderNobody();
     app.classList.toggle('wide', mode === 'teacher');
     if (mode === 'teacher') return T.render();
-    S.render();
+    S.render();   // mode student หรือ preview (ผู้สอนดูหน้าจอนักศึกษา)
   }
 
   function headerHTML(title, sub) {
@@ -267,17 +269,23 @@
      ================================================================= */
   const S = {
     view: 'list', code: '', sec: '', type: 'sick', weeks: [], reason: '', file: null,
+    ro: false,
+    src() { return mode === 'preview' ? T.preview.student : me.student; },
     render() {
-      const st = me.student;
-      let h = headerHTML(st.name || st.id, `${esc(st.id)} <span class="pill">เทอม ${esc(me.term)}</span>`);
+      const st = this.src();
+      this.ro = mode === 'preview';
+      let h = this.ro ? `<div class="viewas"><span>มุมมองนักศึกษา (อ่านอย่างเดียว)${st.registered === false ? ' · ยังไม่ลงทะเบียน LINE' : ''}</span><button id="exitView">ปิด</button></div>` : '';
+      h += this.ro ? `<header><h1>${esc(st.name || st.id)}</h1><p>${esc(st.id)} <span class="pill">เทอม ${esc(me.term)}</span></p></header>`
+                   : headerHTML(st.name || st.id, `${esc(st.id)} <span class="pill">เทอม ${esc(me.term)}</span>`);
       if (this.view === 'list') h += this.listHTML(); else h += this.formHTML();
       app.innerHTML = h;
       bindModes();
+      if ($('exitView')) $('exitView').onclick = () => { mode = 'teacher'; this.view = 'list'; render(); };
       this.bind();
     },
-    course() { return me.student.courses.find(c => c.code === this.code && c.sec === this.sec); },
+    course() { return this.src().courses.find(c => c.code === this.code && c.sec === this.sec); },
     listHTML() {
-      const cs = me.student.courses;
+      const cs = this.src().courses;
       const items = cs.map(c => {
         const over = c.used >= c.max;
         return `<button class="course ${over ? 'over' : ''}" data-c="${esc(c.code)}" data-s="${esc(c.sec)}">
@@ -291,10 +299,10 @@
         ${this.historyHTML()}`;
     },
     historyHTML(code) {
-      const list = me.student.history.filter(h => !code || h.code === code);
+      const list = this.src().history.filter(h => !code || h.code === code);
       return `<section class="card"><h2>ประวัติการลา${code ? ' · ' + esc(code) : ''}</h2><ul class="hist">${list.map(h => `
         <li><span>${esc(h.code)} · Week ${h.week} ${tchip(h.type)}</span><span>${h.over && (h.status === 'wait' || h.status === 'ok') ? '<span class="chip c-over">เกินโควตา</span> ' : ''}${chip(h.status)}</span>
-        <small>${thDate(h.classAt)} · ${h.status === 'wait' ? `ส่ง ${thDT(h.createdAt)}${h.file ? ' · มีไฟล์แนบ' : ''} · <button class="link danger" data-cancel="${esc(h.id)}">ยกเลิกคำขอ</button>`
+        <small>${thDate(h.classAt)} · ${h.status === 'wait' ? `ส่ง ${thDT(h.createdAt)}${h.file ? ' · มีไฟล์แนบ' : ''}${this.ro ? '' : ` · <button class="link danger" data-cancel="${esc(h.id)}">ยกเลิกคำขอ</button>`}`
           : h.status === 'cancel' ? 'ยกเลิกแล้ว' : esc(h.reason) + (h.by ? ' · ' + (h.status === 'ok' ? 'อนุมัติ' : 'พิจารณา') + 'โดย ' + esc(h.by) : '') + (h.note ? ' · ผู้สอน: ' + esc(h.note) : '')}</small></li>`).join('')
         || '<li><small>ยังไม่มีใบลา</small></li>'}</ul></section>`;
     },
@@ -341,7 +349,8 @@
           : '＋ แนบรูปหรือ PDF (ไม่เกิน ' + r.maxFileMb + ' MB)'}</div>
         ${nd.over ? `<div class="warnbox">ใบลานี้จะเป็นครั้งที่ ${nd.nth} จากโควตา ${c.max} ครั้ง · ยื่นได้ แต่ใบลาจะมีป้าย <b>เกินโควตา</b> ให้ผู้สอนพิจารณา</div>` : ''}
         <p class="err" id="err"></p>
-        <button class="btn primary block" id="send">ส่งใบลา</button>
+        ${this.ro ? '<p class="sub" style="margin-top:12px">มุมมองของผู้สอน: นักศึกษาจะเห็นปุ่ม "ส่งใบลา" ตรงนี้ (ผู้สอนส่งแทนได้ที่แท็บ บันทึกแทน)</p>'
+                  : '<button class="btn primary block" id="send">ส่งใบลา</button>'}
       </section>${this.historyHTML(c.code)}`;
     },
     bind() {
@@ -355,7 +364,7 @@
       });
       const rs = $('reason'); if (rs) rs.oninput = () => { this.reason = rs.value; };
       const fl = $('file');
-      if (fl) fl.onclick = async e => {
+      if (fl && !this.ro) fl.onclick = async e => {
         if (e.target.id === 'rmFile') { this.file = null; return this.render(); }
         try { this.file = await pickFile(me.rules.maxFileMb); this.render(); } catch (err) { toast(err.message); }
       };
@@ -394,7 +403,7 @@
      ผู้สอน
      ================================================================= */
   const T = {
-    tab: 'list', data: null, sel: '', fCourse: '', fSec: '', fSt: 'wait', fileCache: {},
+    tab: 'list', data: null, preview: null, viewSid: '', sel: '', fCourse: '', fSec: '', fSt: 'wait', fileCache: {},
     proxy: { code: '', roster: null, q: '', sid: '', type: 'sick', weeks: [], reason: '', file: null },
     async render() {
       if (!this.data) {
@@ -410,11 +419,13 @@
       let body = '';
       if (this.tab === 'list') body = this.listHTML();
       else if (this.tab === 'proxy') body = this.proxyHTML();
+      else if (this.tab === 'view') body = this.viewHTML();
       else body = this.sumHTML();
       app.innerHTML = headerHTML(me.teacher.name, 'ผู้สอน · เทอม ' + esc(me.term) + (me.teacher.admin ? ' <span class="pill">ผู้ดูแล</span>' : '')) + `
         <nav class="tabs"><button data-tab="list" class="${this.tab === 'list' ? 'on' : ''}">ใบลา${wait ? ' (' + wait + ')' : ''}</button>
           <button data-tab="proxy" class="${this.tab === 'proxy' ? 'on' : ''}">บันทึกแทน</button>
-          <button data-tab="sum" class="${this.tab === 'sum' ? 'on' : ''}">สรุป</button></nav>
+          <button data-tab="sum" class="${this.tab === 'sum' ? 'on' : ''}">สรุป</button>
+          <button data-tab="view" class="${this.tab === 'view' ? 'on' : ''}">ดูแบบนักศึกษา</button></nav>
         <div class="filters">
           <select id="fCourse" aria-label="รายวิชา">${codes.map(c => `<option ${c === this.fCourse ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
           <select id="fSec" aria-label="Section"><option value="">ทุก Section</option>${secs.map(s => `<option value="${s}" ${s === this.fSec ? 'selected' : ''}>Section ${s}</option>`).join('')}</select>
@@ -525,6 +536,23 @@
       if (!r.ok) { toast(r.message); return; }
       this.proxy.roster = r; this.render();
     },
+    // ---------- ดูหน้าจอของนักศึกษา ----------
+    viewHTML() {
+      return `<section class="card" style="max-width:560px"><h2>ดูหน้าจอของนักศึกษา</h2>
+        <p class="sub">แสดงหน้าระบบลาแบบที่นักศึกษาคนนั้นเห็น (รายวิชา, โควตา, สัปดาห์ที่ยื่นได้, ประวัติ) · อ่านอย่างเดียว${me.teacher.admin ? '' : ' · เฉพาะวิชาที่คุณสอน'}</p>
+        <div class="label">รหัสนักศึกษา</div>
+        <input type="text" id="vSid" inputmode="numeric" maxlength="10" value="${esc(this.viewSid)}" placeholder="เช่น 68144512">
+        <p class="err" id="vErr"></p><button class="btn primary block" id="vGo">ดูหน้าจอ</button></section>`;
+    },
+    async openView(btn) {
+      const sid = $('vSid').value.trim();
+      this.viewSid = sid; btn.disabled = true;
+      try {
+        const r = await api('me', { asSid: sid });
+        if (!r.ok) throw new Error(r.message);
+        this.preview = r; mode = 'preview'; S.view = 'list'; render(); window.scrollTo(0, 0);
+      } catch (e) { $('vErr').textContent = e.message; btn.disabled = false; }
+    },
     // ---------- สรุป ----------
     sumHTML() {
       const course = this.data.courses.find(c => c.code === this.fCourse) || { max: 3 };
@@ -553,6 +581,7 @@
       if ($('closeDetail')) $('closeDetail').onclick = () => { this.sel = ''; this.render(); };
       app.querySelectorAll('[data-decide]').forEach(b => b.onclick = () => this.decide(b, b.dataset.decide));
       if ($('loadFile')) $('loadFile').onclick = () => this.showFile();
+      if ($('vGo')) { $('vGo').onclick = () => this.openView($('vGo')); $('vSid').onkeydown = e => { if (e.key === 'Enter') this.openView($('vGo')); }; }
       // proxy
       const p = this.proxy;
       if ($('pQ')) { $('pQ').oninput = e => { p.q = e.target.value; this.render(); const el = $('pQ'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }; }
