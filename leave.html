@@ -4,39 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ระบบลา</title>
-<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
 <style>
-  :root { --ink:#1f2a30; --mute:#6b7880; --line:#e3e7ea; --bg:#f6f7f8; --card:#fff; --acc:#2f6f5e;
-          --ok:#2e7d5b; --wait:#b87f0c; --no:#b5443a; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Sukhumvit Set","Noto Sans Thai",sans-serif; background:var(--bg); color:var(--ink); }
-  main { max-width:560px; margin:0 auto; padding:16px; }
-  h1 { font-size:1.15rem; margin:4px 0 2px; }
-  .sub { color:var(--mute); font-size:.9rem; margin:0 0 16px; }
-  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
-  h2 { font-size:1rem; margin:0 0 10px; }
-  label { display:block; font-size:.85rem; color:var(--mute); margin:10px 0 4px; }
-  select, textarea { width:100%; font:inherit; padding:.55rem .6rem; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  textarea { min-height:70px; resize:vertical; }
-  .types { display:flex; gap:8px; }
-  .types button { flex:1; font:inherit; padding:.55rem; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  .types button.on { border-color:var(--acc); background:var(--acc); color:#fff; }
-  .go { width:100%; margin-top:14px; font:inherit; font-weight:600; padding:.7rem; border:0; border-radius:10px; background:var(--acc); color:#fff; }
-  .go:disabled { opacity:.5; }
-  .hint { font-size:.8rem; color:var(--mute); margin-top:6px; }
-  .msg { padding:10px 12px; border-radius:8px; font-size:.9rem; margin-bottom:12px; }
-  .msg.ok { background:#e6f4ea; color:var(--ok); } .msg.err { background:#fce8e6; color:var(--no); }
-  .item { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
-  .item:first-child { border-top:0; }
-  .item b { display:block; font-size:.95rem; } .item small { color:var(--mute); }
-  .st { white-space:nowrap; font-size:.8rem; font-weight:600; align-self:flex-start; padding:2px 8px; border-radius:20px; }
-  .st.ok { background:#e6f4ea; color:var(--ok); } .st.wait { background:#fef7e0; color:var(--wait); } .st.no { background:#fce8e6; color:var(--no); }
-  .admin { border-style:dashed; }
-  .admin .row { display:flex; gap:8px; }
-  .admin input { flex:1; font:inherit; padding:.55rem .6rem; border:1px solid var(--line); border-radius:8px; }
-  .admin button, .back { font:inherit; padding:.55rem .9rem; border:0; border-radius:8px; background:var(--ink); color:#fff; }
-  .banner { background:#eef1f3; border-radius:8px; padding:10px 12px; font-size:.9rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .center { text-align:center; color:var(--mute); padding:40px 0; }
+  :root {
+    --bg: #E7EDEA; --paper: #FFFFFF; --ink: #1E2B33; --muted: #5D6D74; --line: #CBD5D1;
+    --film: #24313A; --present: #2E7D5B; --late: #B87F0C; --absent: #B5443A; --leave: #6B63A8; --pending: #6F8087;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141B1F; --paper: #1D262B; --ink: #E6ECEA; --muted: #9AA9AF; --line: #2F3B41;
+      --film: #0D1316; --present: #3E9C72; --late: #C9922A; --absent: #C95A4E; --leave: #8A82C4; --pending: #7D8E95;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    padding: calc(env(safe-area-inset-top, 0px) + 20px) 18px calc(env(safe-area-inset-bottom, 0px) + 32px);
+  }
+  main { max-width: 480px; margin: 0 auto; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--present); outline-offset: 2px; }
+
+  header p { margin: 0; color: var(--muted); font-size: .875rem; }
+  header h1 { margin: .15rem 0; font-size: 1.375rem; font-weight: 600; line-height: 1.3; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 18px 0 0; border-bottom: 1px solid var(--line); }
+  .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: .55rem 0 .5rem;
+                 color: var(--muted); font-weight: 600; cursor: pointer; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+  .slate { margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .slate-bar { height: 12px; background: repeating-linear-gradient(-45deg, var(--film) 0 12px, var(--paper) 12px 24px); }
+  .slate-body { padding: 16px 18px 20px; }
+  .slate h2 { margin: 0 0 2px; font-size: 1.125rem; font-weight: 600; }
+  label { display: block; font-size: .875rem; color: var(--muted); margin: 14px 0 5px; }
+  select, textarea, .admin input { width: 100%; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+  textarea { min-height: 76px; resize: vertical; }
+  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .types button { padding: .55rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font-weight: 600; cursor: pointer; }
+  .types button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .hint { margin: 6px 0 0; color: var(--muted); font-size: .8125rem; }
+  .go { width: 100%; margin-top: 18px; padding: .75rem; border: 0; border-radius: 10px; background: var(--film); color: #fff; font-weight: 600; cursor: pointer; }
+  .go:disabled { opacity: .45; cursor: default; }
+
+  .msg { margin-top: 16px; padding: 10px 14px; border-radius: 10px; font-size: .9375rem; font-weight: 500; }
+  .msg.ok { background: color-mix(in srgb, var(--present) 14%, var(--paper)); color: var(--present); }
+  .msg.err { background: color-mix(in srgb, var(--absent) 14%, var(--paper)); color: var(--absent); }
+
+  .history { margin: 20px 0 0; }
+  .history ul { list-style: none; margin: 0; padding: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+  .history li { display: grid; grid-template-columns: 4.4rem 1fr auto; gap: 8px; align-items: center; padding: 11px 14px; border-top: 1px solid var(--line); font-size: .9375rem; }
+  .history li:first-child { border-top: 0; }
+  .history .wk { font-weight: 600; }
+  .history .d small { display: block; color: var(--muted); font-size: .8125rem; }
+  .history .s { font-weight: 600; text-align: right; }
+  .txt-ok { color: var(--present); } .txt-wait { color: var(--late); } .txt-no { color: var(--absent); }
+  .empty { padding: 18px 14px; color: var(--muted); text-align: center; }
+
+  .admin { margin: 0 0 18px; padding: 12px 14px; border-radius: 10px; background: var(--paper); border: 1px dashed var(--leave); }
+  .admin p { margin: 0 0 8px; font-size: .875rem; color: var(--leave); font-weight: 600; }
+  .admin .row { display: flex; gap: 8px; }
+  .admin input { flex: 1; width: auto; }
+  .admin button, .back { border: 0; border-radius: 8px; padding: .45rem .9rem; background: var(--leave); color: #fff; font-weight: 600; cursor: pointer; }
+  .banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 16px; padding: 10px 14px;
+            border-radius: 10px; background: var(--paper); border: 1px dashed var(--leave); color: var(--leave); font-size: .875rem; font-weight: 600; }
+  .center { text-align: center; color: var(--muted); margin: 15vh 0; }
+  .uid { display: block; margin: 6px 0 10px; color: var(--ink); user-select: all; word-break: break-all; font-size: .875rem; }
 </style>
 </head>
 <body>
@@ -47,7 +88,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxloqru6b72QwmRjgmlqHte
 
 const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-let token = '', data = null, mine = null, lookup = '', form = { code: '', type: 'ลาป่วย', week: '', reason: '' }, notice = null, busy = false;
+let token = '', data = null, mine = null, lookup = '', tab = 'form', notice = null, busy = false;
+let form = { code: '', type: 'ลาป่วย', week: '', reason: '' };
 
 async function api(body) {
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -55,7 +97,8 @@ async function api(body) {
   return r.json();
 }
 
-function stClass(s) { return s === 'อนุมัติ' ? 'ok' : s === 'รอพิจารณา' ? 'wait' : 'no'; }
+const stTxt = s => s === 'อนุมัติ' ? 'txt-ok' : s === 'รอพิจารณา' ? 'txt-wait' : 'txt-no';
+const msgBox = () => notice ? `<div class="msg ${notice.ok ? 'ok' : 'err'}">${esc(notice.text)}</div>` : '';
 
 function weeksFor() {
   const c = (data.courses || []).find(x => x.code === form.code);
@@ -65,18 +108,87 @@ function weeksFor() {
 }
 
 function adminBox() {
+  if (data.viewAs) return `<div class="banner"><span>กำลังดูหน้าจอของนักศึกษา (ดูอย่างเดียว)</span><button class="back" id="back">กลับ</button></div>`;
   if (!data.admin) return '';
-  return `<section class="admin"><h2>ผู้สอน: ดูหน้าจอนักศึกษา</h2>
-    <div class="row"><input id="lookup" inputmode="numeric" placeholder="รหัสนักศึกษา" value="${esc(lookup)}"><button id="view">ดู</button></div></section>`;
+  return `<div class="admin"><p>ผู้สอน: ดูหน้าจอนักศึกษา</p>
+    <div class="row"><input id="lookup" inputmode="numeric" placeholder="รหัสนักศึกษา" value="${esc(lookup)}"><button id="view">ดู</button></div></div>`;
 }
 
-function bindAdmin() {
-  const v = document.getElementById('view');
-  if (v) v.onclick = viewAs;
-  const i = document.getElementById('lookup');
-  if (i) { i.oninput = e => { lookup = e.target.value.trim(); }; i.onkeydown = e => { if (e.key === 'Enter') viewAs(); }; }
-  const b = document.getElementById('back');
-  if (b) b.onclick = () => { data = mine; notice = null; form.code = ''; render(); };
+function formPanel() {
+  const courses = data.courses || [];
+  if (!courses.length) return `<div class="slate"><div class="slate-bar"></div><div class="slate-body"><p class="hint">ไม่พบรายวิชาที่ลงทะเบียนในเทอมนี้</p></div></div>`;
+  if (!courses.some(c => c.code === form.code)) form.code = courses[0].code;
+  const ws = weeksFor();
+  if (!ws.some(w => String(w.week) === String(form.week))) form.week = ws.length ? String(ws[0].week) : '';
+  const r = data.rules || {};
+  return `<div class="slate"><div class="slate-bar"></div><div class="slate-body">
+    <h2>ยื่นใบลา</h2>
+    <label>รายวิชา</label>
+    <select id="code">${courses.map(c => `<option value="${esc(c.code)}" ${c.code === form.code ? 'selected' : ''}>${esc(c.code)} ${esc(c.name)} (Sec ${esc(c.sec)})</option>`).join('')}</select>
+    <label>ประเภท</label>
+    <div class="types">${['ลาป่วย', 'ลากิจ'].map(t => `<button type="button" data-type="${t}" class="${t === form.type ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <label>สัปดาห์</label>
+    ${ws.length
+      ? `<select id="week">${ws.map(w => `<option value="${w.week}" ${String(w.week) === String(form.week) ? 'selected' : ''}>${esc(w.label)}</option>`).join('')}</select>`
+      : `<p class="hint">ตอนนี้ไม่มีสัปดาห์ที่ยื่น${esc(form.type)}ได้</p>`}
+    <p class="hint">${form.type === 'ลาป่วย'
+      ? `ยื่นล่วงหน้าได้ไม่เกิน ${r.SICK_BEFORE} วัน ย้อนหลังได้ไม่เกิน ${r.SICK_AFTER} วัน`
+      : `ยื่นล่วงหน้าได้ไม่เกิน ${r.PERSONAL_BEFORE} วัน และก่อนเริ่มคาบ`}</p>
+    <label>เหตุผล</label>
+    <textarea id="reason" placeholder="ระบุเหตุผลการลา">${esc(form.reason)}</textarea>
+    <button class="go" id="send" ${!ws.length || busy || data.viewAs ? 'disabled' : ''}>${data.viewAs ? 'ดูอย่างเดียว' : busy ? 'กำลังส่ง…' : 'ยื่นใบลา'}</button>
+  </div></div>`;
+}
+
+function historyPanel() {
+  const h = data.history || [];
+  return `<section class="history"><ul>${h.length ? h.map(x => `
+    <li><span class="wk">สัปดาห์ ${esc(x.week || '-')}</span>
+      <span class="d">${esc(x.code)} · ${esc(x.type)}<small>${esc(x.reason || '-')}</small><small>ยื่น ${esc(x.createdAt)}${x.term !== data.term ? ' · ' + esc(x.term) : ''}</small></span>
+      <span class="s ${stTxt(x.status)}">${esc(x.status)}</span></li>`).join('')
+    : '<li class="empty" style="display:block">ยังไม่มีประวัติการลา</li>'}</ul></section>`;
+}
+
+function render() {
+  if (!data.registered && !data.viewAs) {
+    app.innerHTML = adminBox() + msgBox()
+      + `<p class="center">บัญชี LINE นี้ยังไม่ได้ลงทะเบียนรหัสนักศึกษา<br>กรุณาลงทะเบียนก่อน แล้วเปิดหน้านี้ใหม่`
+      + (data.uid ? `<br><br>UID ของบัญชีนี้<code class="uid">${esc(data.uid)}</code><button class="back" id="copy">คัดลอก UID</button>` : '') + `</p>`;
+    bind();
+    return;
+  }
+  const c = (data.courses || [])[0];
+  const pending = (data.history || []).filter(x => x.status === 'รอพิจารณา').length;
+  app.innerHTML = adminBox() + `
+    <header>
+      <p>ระบบลา · ${esc(data.term)}</p>
+      <h1>${esc(data.name || data.sid)}</h1>
+      <p>${esc(data.sid)}${c ? ', Section ' + esc(c.sec) : ''}</p>
+    </header>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="form" aria-selected="${tab === 'form'}">ยื่นใบลา</button>
+      <button role="tab" data-tab="history" aria-selected="${tab === 'history'}">ประวัติการลา${pending ? ' (' + pending + ')' : ''}</button>
+    </nav>
+    ${msgBox()}
+    ${tab === 'form' ? formPanel() : historyPanel()}`;
+  bind();
+}
+
+function bind() {
+  const $ = id => document.getElementById(id);
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; notice = null; render(); });
+  document.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { form.type = b.dataset.type; notice = null; render(); });
+  if ($('code')) $('code').onchange = e => { form.code = e.target.value; notice = null; render(); };
+  if ($('week')) $('week').onchange = e => { form.week = e.target.value; };
+  if ($('reason')) $('reason').oninput = e => { form.reason = e.target.value; };
+  if ($('send') && !data.viewAs) $('send').onclick = send;
+  if ($('view')) $('view').onclick = viewAs;
+  if ($('lookup')) { $('lookup').oninput = e => { lookup = e.target.value.trim(); }; $('lookup').onkeydown = e => { if (e.key === 'Enter') viewAs(); }; }
+  if ($('back')) $('back').onclick = () => { data = mine; notice = null; form.code = ''; render(); };
+  if ($('copy')) $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(data.uid); $('copy').textContent = 'คัดลอกแล้ว'; }
+    catch (e) { $('copy').textContent = 'กดค้างที่ UID เพื่อคัดลอก'; }
+  };
 }
 
 async function viewAs() {
@@ -87,70 +199,12 @@ async function viewAs() {
   data = res; form.code = ''; render();
 }
 
-function render() {
-  if (!data.registered && !data.viewAs) {
-    app.innerHTML = (notice ? `<div class="msg ${notice.ok ? 'ok' : 'err'}">${esc(notice.text)}</div>` : '') + adminBox()
-      + '<p class="center">บัญชี LINE นี้ยังไม่ได้ลงทะเบียนรหัสนักศึกษา<br>กรุณาลงทะเบียนก่อน แล้วเปิดหน้านี้ใหม่</p>'
-      + (data.uid ? `<p class="hint" style="text-align:center">UID ของบัญชีนี้<br><code id="uid" style="user-select:all;word-break:break-all">${esc(data.uid)}</code><br><button class="back" id="copy" style="margin-top:8px">คัดลอก UID</button></p>` : '');
-    bindAdmin();
-    const cp = document.getElementById('copy');
-    if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(data.uid); cp.textContent = 'คัดลอกแล้ว'; } catch (e) { cp.textContent = 'กดค้างที่ UID เพื่อคัดลอก'; } };
-    return;
-  }
-  const courses = data.courses || [];
-  if (!form.code && courses.length) form.code = courses[0].code;
-  const ws = weeksFor();
-  if (!ws.some(w => String(w.week) === String(form.week))) form.week = ws.length ? String(ws[0].week) : '';
-  const r = data.rules || {};
-
-  app.innerHTML = (data.viewAs ? `<div class="banner"><span>กำลังดูหน้าจอของนักศึกษา (ดูอย่างเดียว)</span><button class="back" id="back">กลับ</button></div>` : adminBox()) + `
-    <h1>${esc(data.name || data.sid)}</h1>
-    <p class="sub">${esc(data.sid)} · ${esc(data.term)}</p>
-    ${notice ? `<div class="msg ${notice.ok ? 'ok' : 'err'}">${esc(notice.text)}</div>` : ''}
-    <section>
-      <h2>ยื่นใบลา</h2>
-      ${courses.length ? `
-      <label>รายวิชา</label>
-      <select id="code">${courses.map(c => `<option value="${esc(c.code)}" ${c.code === form.code ? 'selected' : ''}>${esc(c.code)} ${esc(c.name)} (Sec ${esc(c.sec)})</option>`).join('')}</select>
-      <label>ประเภท</label>
-      <div class="types">${['ลาป่วย', 'ลากิจ'].map(t => `<button type="button" data-type="${t}" class="${t === form.type ? 'on' : ''}">${t}</button>`).join('')}</div>
-      <label>สัปดาห์</label>
-      ${ws.length
-        ? `<select id="week">${ws.map(w => `<option value="${w.week}" ${String(w.week) === String(form.week) ? 'selected' : ''}>${esc(w.label)}</option>`).join('')}</select>`
-        : `<p class="hint">ตอนนี้ไม่มีสัปดาห์ที่ยื่น${esc(form.type)}ได้</p>`}
-      <p class="hint">${form.type === 'ลาป่วย'
-        ? `ลาป่วย: ยื่นล่วงหน้าได้ไม่เกิน ${r.SICK_BEFORE} วัน ย้อนหลังได้ไม่เกิน ${r.SICK_AFTER} วัน`
-        : `ลากิจ: ยื่นล่วงหน้าได้ไม่เกิน ${r.PERSONAL_BEFORE} วัน และก่อนเริ่มคาบ`}</p>
-      <label>เหตุผล</label>
-      <textarea id="reason" placeholder="ระบุเหตุผลการลา">${esc(form.reason)}</textarea>
-      <button class="go" id="send" ${!ws.length || busy || data.viewAs ? 'disabled' : ''}>${data.viewAs ? 'ดูอย่างเดียว' : busy ? 'กำลังส่ง…' : 'ยื่นใบลา'}</button>
-      ` : '<p class="hint">ไม่พบรายวิชาที่ลงทะเบียนในเทอมนี้</p>'}
-    </section>
-    <section>
-      <h2>ประวัติการลา</h2>
-      ${(data.history || []).length ? data.history.map(h => `
-        <div class="item">
-          <div><b>${esc(h.code)} · Week ${esc(h.week || '-')} · ${esc(h.type)}</b>
-          <small>${esc(h.reason || '-')}<br>ยื่น ${esc(h.createdAt)}${h.term !== data.term ? ' · ' + esc(h.term) : ''}</small></div>
-          <span class="st ${stClass(h.status)}">${esc(h.status)}</span>
-        </div>`).join('') : '<p class="hint">ยังไม่มีประวัติการลา</p>'}
-    </section>`;
-
-  const $ = id => document.getElementById(id);
-  if ($('code')) $('code').onchange = e => { form.code = e.target.value; notice = null; render(); };
-  if ($('week')) $('week').onchange = e => { form.week = e.target.value; };
-  if ($('reason')) $('reason').oninput = e => { form.reason = e.target.value; };
-  document.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { form.type = b.dataset.type; notice = null; render(); });
-  if ($('send') && !data.viewAs) $('send').onclick = send;
-  bindAdmin();
-}
-
 async function send() {
   if (!form.reason.trim()) { notice = { ok: false, text: 'กรุณาระบุเหตุผล' }; render(); return; }
   busy = true; render();
   try {
     const res = await api({ action: 'submit', code: form.code, week: form.week, type: form.type, reason: form.reason });
-    if (res.ok) { data = res; mine = res; form.reason = ''; notice = { ok: true, text: res.message }; }
+    if (res.ok) { data = res; mine = res; form.reason = ''; notice = { ok: true, text: res.message }; tab = 'history'; }
     else notice = { ok: false, text: res.message };
   } catch (e) { notice = { ok: false, text: 'ส่งไม่สำเร็จ กรุณาลองใหม่' }; }
   busy = false; render();
