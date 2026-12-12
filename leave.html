@@ -1,523 +1,174 @@
-/**
- * LeaveCenter — โครงสร้างชีต (รอบที่ 1)
- * Run: setupLeaveSheets  (รันซ้ำได้ ไม่ลบข้อมูลเดิม)
- */
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบลา</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root { --ink:#1f2a30; --mute:#6b7880; --line:#e3e7ea; --bg:#f6f7f8; --card:#fff; --acc:#2f6f5e;
+          --ok:#2e7d5b; --wait:#b87f0c; --no:#b5443a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Sukhumvit Set","Noto Sans Thai",sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:560px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.15rem; margin:4px 0 2px; }
+  .sub { color:var(--mute); font-size:.9rem; margin:0 0 16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+  h2 { font-size:1rem; margin:0 0 10px; }
+  label { display:block; font-size:.85rem; color:var(--mute); margin:10px 0 4px; }
+  select, textarea { width:100%; font:inherit; padding:.55rem .6rem; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  textarea { min-height:70px; resize:vertical; }
+  .types { display:flex; gap:8px; }
+  .types button { flex:1; font:inherit; padding:.55rem; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .types button.on { border-color:var(--acc); background:var(--acc); color:#fff; }
+  .go { width:100%; margin-top:14px; font:inherit; font-weight:600; padding:.7rem; border:0; border-radius:10px; background:var(--acc); color:#fff; }
+  .go:disabled { opacity:.5; }
+  .hint { font-size:.8rem; color:var(--mute); margin-top:6px; }
+  .msg { padding:10px 12px; border-radius:8px; font-size:.9rem; margin-bottom:12px; }
+  .msg.ok { background:#e6f4ea; color:var(--ok); } .msg.err { background:#fce8e6; color:var(--no); }
+  .item { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .item:first-child { border-top:0; }
+  .item b { display:block; font-size:.95rem; } .item small { color:var(--mute); }
+  .st { white-space:nowrap; font-size:.8rem; font-weight:600; align-self:flex-start; padding:2px 8px; border-radius:20px; }
+  .st.ok { background:#e6f4ea; color:var(--ok); } .st.wait { background:#fef7e0; color:var(--wait); } .st.no { background:#fce8e6; color:var(--no); }
+  .admin { border-style:dashed; }
+  .admin .row { display:flex; gap:8px; }
+  .admin input { flex:1; font:inherit; padding:.55rem .6rem; border:1px solid var(--line); border-radius:8px; }
+  .admin button, .back { font:inherit; padding:.55rem .9rem; border:0; border-radius:8px; background:var(--ink); color:#fff; }
+  .banner { background:#eef1f3; border-radius:8px; padding:10px 12px; font-size:.9rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .center { text-align:center; color:var(--mute); padding:40px 0; }
+</style>
+</head>
+<body>
+<main id="app"><p class="center">กำลังโหลด…</p></main>
+<script>
+const LIFF_ID = '2012469188-ju2L2ZdS';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxloqru6b72QwmRjgmlqHteCJ6fn1wqcp6FWSmGbrjJ7789bl6ms1-LzoF_kKgbSXq9/exec';
 
-const SHEET_ID = '1cwyal_qmNFCG4-4VvxPXRn2bHr5fob_TNIPCp7xs6f0';
-const CURRENT_TERM = 'เทอม 2/2569';
-const WEEK_STATUS = ['ปกติ', 'งดคลาส', 'สอบกลางภาค', 'สอบปลายภาค'];
+const app = document.getElementById('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+let token = '', data = null, mine = null, lookup = '', form = { code: '', type: 'ลาป่วย', week: '', reason: '' }, notice = null, busy = false;
 
-const TABS = {
-  Settings: { head: ['key', 'value', 'description'] },
-  Courses: {
-    head: ['term', 'course_code', 'course_name', 'section', 'teacher_email', 'late_grace_min', 'max_leave'],
-    text: ['term', 'course_code', 'section'],
-  },
-  Students: {
-    head: ['term', 'course_code', 'section', 'student_id', 'name'],
-    text: ['term', 'course_code', 'section', 'student_id'],
-  },
-  Weeks: {
-    head: ['term', 'course_code', 'section', 'week', 'class_date', 'status', 'makeup_date', 'note'],
-    text: ['term', 'course_code', 'section'],
-    datetime: ['class_date', 'makeup_date'],
-  },
-  Leave: {
-    head: ['created_at', 'term', 'line_uid', 'student_id', 'course_code', 'section', 'week', 'type', 'reason', 'status'],
-    text: ['term', 'line_uid', 'student_id', 'course_code', 'section'],
-    datetime: ['created_at'],
-  },
-};
+async function api(body) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ idToken: token }, body)) });
+  return r.json();
+}
 
-function setupLeaveSheets() {
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-  const log = [];
+function stClass(s) { return s === 'อนุมัติ' ? 'ok' : s === 'รอพิจารณา' ? 'wait' : 'no'; }
 
-  Object.keys(TABS).forEach(name => {
-    const t = TABS[name];
-    let sh = ss.getSheetByName(name);
-    if (!sh) { sh = ss.insertSheet(name); log.push('สร้างแท็บ ' + name); }
+function weeksFor() {
+  const c = (data.courses || []).find(x => x.code === form.code);
+  if (!c) return [];
+  const key = form.type === 'ลาป่วย' ? 'sick' : 'personal';
+  return c.weeks.filter(w => w[key]);
+}
 
-    const lastCol = Math.max(sh.getLastColumn(), 1);
-    const have = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h).trim());
-    if (have.every(h => h === '')) {
-      sh.getRange(1, 1, 1, t.head.length).setValues([t.head]);
-    } else {
-      const missing = t.head.filter(h => have.indexOf(h) < 0);
-      if (missing.length) {
-        sh.getRange(1, lastCol + 1, 1, missing.length).setValues([missing]);
-        log.push(name + ': เพิ่มคอลัมน์ ' + missing.join(', '));
-      }
-    }
-    sh.getRange(1, 1, 1, sh.getLastColumn()).setFontWeight('bold');
-    sh.setFrozenRows(1);
+function adminBox() {
+  if (!data.admin) return '';
+  return `<section class="admin"><h2>ผู้สอน: ดูหน้าจอนักศึกษา</h2>
+    <div class="row"><input id="lookup" inputmode="numeric" placeholder="รหัสนักศึกษา" value="${esc(lookup)}"><button id="view">ดู</button></div></section>`;
+}
 
-    const rows = sh.getMaxRows() - 1;
-    (t.text || []).forEach(h => sh.getRange(2, colOf_(sh, h), rows, 1).setNumberFormat('@'));
-    (t.datetime || []).forEach(h => sh.getRange(2, colOf_(sh, h), rows, 1).setNumberFormat('d/M/yyyy HH:mm'));
-  });
+function bindAdmin() {
+  const v = document.getElementById('view');
+  if (v) v.onclick = viewAs;
+  const i = document.getElementById('lookup');
+  if (i) { i.oninput = e => { lookup = e.target.value.trim(); }; i.onkeydown = e => { if (e.key === 'Enter') viewAs(); }; }
+  const b = document.getElementById('back');
+  if (b) b.onclick = () => { data = mine; notice = null; form.code = ''; render(); };
+}
 
-  const settings = ss.getSheetByName('Settings');
-  const keys = settings.getLastRow() > 1
-    ? settings.getRange(2, 1, settings.getLastRow() - 1, 1).getValues().map(r => String(r[0]).trim())
-    : [];
-  if (keys.indexOf('CURRENT_TERM') < 0) {
-    settings.appendRow(['CURRENT_TERM', CURRENT_TERM, 'เทอมปัจจุบัน ต้องตรงกับคอลัมน์ term']);
-    log.push('Settings: CURRENT_TERM = ' + CURRENT_TERM);
+async function viewAs() {
+  if (!lookup) return;
+  notice = null;
+  const res = await api({ action: 'view', sid: lookup });
+  if (!res.ok) { notice = { ok: false, text: res.message }; render(); return; }
+  data = res; form.code = ''; render();
+}
+
+function render() {
+  if (!data.registered && !data.viewAs) {
+    app.innerHTML = (notice ? `<div class="msg ${notice.ok ? 'ok' : 'err'}">${esc(notice.text)}</div>` : '') + adminBox()
+      + '<p class="center">บัญชี LINE นี้ยังไม่ได้ลงทะเบียนรหัสนักศึกษา<br>กรุณาลงทะเบียนก่อน แล้วเปิดหน้านี้ใหม่</p>'
+      + (data.uid ? `<p class="hint" style="text-align:center">UID ของบัญชีนี้<br><code id="uid" style="user-select:all;word-break:break-all">${esc(data.uid)}</code><br><button class="back" id="copy" style="margin-top:8px">คัดลอก UID</button></p>` : '');
+    bindAdmin();
+    const cp = document.getElementById('copy');
+    if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(data.uid); cp.textContent = 'คัดลอกแล้ว'; } catch (e) { cp.textContent = 'กดค้างที่ UID เพื่อคัดลอก'; } };
+    return;
   }
+  const courses = data.courses || [];
+  if (!form.code && courses.length) form.code = courses[0].code;
+  const ws = weeksFor();
+  if (!ws.some(w => String(w.week) === String(form.week))) form.week = ws.length ? String(ws[0].week) : '';
+  const r = data.rules || {};
 
-  const courses = ss.getSheetByName('Courses');
-  const termList = courses.getRange(2, colOf_(courses, 'term'), courses.getMaxRows() - 1, 1);
-  const codeList = courses.getRange(2, colOf_(courses, 'course_code'), courses.getMaxRows() - 1, 1);
-  const fromRange = rng => SpreadsheetApp.newDataValidation().requireValueInRange(rng, true).setAllowInvalid(false).build();
-  ['Students', 'Weeks'].forEach(name => {
-    const sh = ss.getSheetByName(name);
-    const rows = sh.getMaxRows() - 1;
-    sh.getRange(2, colOf_(sh, 'term'), rows, 1).setDataValidation(fromRange(termList));
-    sh.getRange(2, colOf_(sh, 'course_code'), rows, 1).setDataValidation(fromRange(codeList));
-  });
+  app.innerHTML = (data.viewAs ? `<div class="banner"><span>กำลังดูหน้าจอของนักศึกษา (ดูอย่างเดียว)</span><button class="back" id="back">กลับ</button></div>` : adminBox()) + `
+    <h1>${esc(data.name || data.sid)}</h1>
+    <p class="sub">${esc(data.sid)} · ${esc(data.term)}</p>
+    ${notice ? `<div class="msg ${notice.ok ? 'ok' : 'err'}">${esc(notice.text)}</div>` : ''}
+    <section>
+      <h2>ยื่นใบลา</h2>
+      ${courses.length ? `
+      <label>รายวิชา</label>
+      <select id="code">${courses.map(c => `<option value="${esc(c.code)}" ${c.code === form.code ? 'selected' : ''}>${esc(c.code)} ${esc(c.name)} (Sec ${esc(c.sec)})</option>`).join('')}</select>
+      <label>ประเภท</label>
+      <div class="types">${['ลาป่วย', 'ลากิจ'].map(t => `<button type="button" data-type="${t}" class="${t === form.type ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <label>สัปดาห์</label>
+      ${ws.length
+        ? `<select id="week">${ws.map(w => `<option value="${w.week}" ${String(w.week) === String(form.week) ? 'selected' : ''}>${esc(w.label)}</option>`).join('')}</select>`
+        : `<p class="hint">ตอนนี้ไม่มีสัปดาห์ที่ยื่น${esc(form.type)}ได้</p>`}
+      <p class="hint">${form.type === 'ลาป่วย'
+        ? `ลาป่วย: ยื่นล่วงหน้าได้ไม่เกิน ${r.SICK_BEFORE} วัน ย้อนหลังได้ไม่เกิน ${r.SICK_AFTER} วัน`
+        : `ลากิจ: ยื่นล่วงหน้าได้ไม่เกิน ${r.PERSONAL_BEFORE} วัน และก่อนเริ่มคาบ`}</p>
+      <label>เหตุผล</label>
+      <textarea id="reason" placeholder="ระบุเหตุผลการลา">${esc(form.reason)}</textarea>
+      <button class="go" id="send" ${!ws.length || busy || data.viewAs ? 'disabled' : ''}>${data.viewAs ? 'ดูอย่างเดียว' : busy ? 'กำลังส่ง…' : 'ยื่นใบลา'}</button>
+      ` : '<p class="hint">ไม่พบรายวิชาที่ลงทะเบียนในเทอมนี้</p>'}
+    </section>
+    <section>
+      <h2>ประวัติการลา</h2>
+      ${(data.history || []).length ? data.history.map(h => `
+        <div class="item">
+          <div><b>${esc(h.code)} · Week ${esc(h.week || '-')} · ${esc(h.type)}</b>
+          <small>${esc(h.reason || '-')}<br>ยื่น ${esc(h.createdAt)}${h.term !== data.term ? ' · ' + esc(h.term) : ''}</small></div>
+          <span class="st ${stClass(h.status)}">${esc(h.status)}</span>
+        </div>`).join('') : '<p class="hint">ยังไม่มีประวัติการลา</p>'}
+    </section>`;
 
-  const weeks = ss.getSheetByName('Weeks');
-  weeks.getRange(2, colOf_(weeks, 'status'), weeks.getMaxRows() - 1, 1).setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(WEEK_STATUS, true).setAllowInvalid(false).build());
-
-  const s1 = ss.getSheetByName('Sheet1') || ss.getSheetByName('ชีต1');
-  if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) {
-    const n = s1.getName();
-    ss.deleteSheet(s1);
-    log.push('ลบแท็บ ' + n);
-  }
-
-  console.log(log.length ? log.join('\n') : 'โครงสร้างครบแล้ว ไม่มีอะไรเปลี่ยน');
+  const $ = id => document.getElementById(id);
+  if ($('code')) $('code').onchange = e => { form.code = e.target.value; notice = null; render(); };
+  if ($('week')) $('week').onchange = e => { form.week = e.target.value; };
+  if ($('reason')) $('reason').oninput = e => { form.reason = e.target.value; };
+  document.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { form.type = b.dataset.type; notice = null; render(); });
+  if ($('send') && !data.viewAs) $('send').onclick = send;
+  bindAdmin();
 }
 
-function colOf_(sh, header) {
-  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
-  const i = head.indexOf(header);
-  if (i < 0) throw new Error('ไม่พบคอลัมน์ ' + header + ' ในแท็บ ' + sh.getName());
-  return i + 1;
-}
-
-const ROSTER_SOURCE = {
-  id: '1DGugtJRxR-cdTjZbox2EqwuqTw-LdT6NjWoMQxMcQiY',
-  tab: 'Students',
-  course_code: 'CA 2301',
-  col_id: 2,
-  col_name: 6,
-  col_section: 12,
-};
-
-function importStudents() {
-  const src = SpreadsheetApp.openById(ROSTER_SOURCE.id).getSheetByName(ROSTER_SOURCE.tab);
-  if (!src) throw new Error('ไม่พบแท็บ ' + ROSTER_SOURCE.tab + ' ในไฟล์ต้นทาง');
-  const term = currentTerm_();
-  const code = ROSTER_SOURCE.course_code;
-
-  const seen = {};
-  const rows = [];
-  const skipped = [];
-  src.getRange(2, 1, Math.max(src.getLastRow() - 1, 1), src.getLastColumn()).getValues().forEach((r, i) => {
-    const id = String(r[ROSTER_SOURCE.col_id - 1]).trim();
-    if (!id) return;
-    const m = String(r[ROSTER_SOURCE.col_section - 1]).match(/(\d+)/);
-    if (!/^\d{7,10}$/.test(id) || !m) { skipped.push('แถว ' + (i + 2) + ': ' + id); return; }
-    if (seen[id]) return;
-    seen[id] = true;
-    rows.push([term, code, ('0' + parseInt(m[1], 10)).slice(-2), id, String(r[ROSTER_SOURCE.col_name - 1]).trim()]);
-  });
-
-  const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Students');
-  const keep = sh.getLastRow() > 1
-    ? sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues()
-        .filter(r => String(r[3]).trim() && !(String(r[0]).trim() === term && String(r[1]).trim() === code))
-    : [];
-  const all = keep.concat(rows);
-  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 5).clearContent();
-  if (all.length) sh.getRange(2, 1, all.length, 5).setValues(all);
-
-  const bySec = {};
-  rows.forEach(r => { bySec[r[2]] = (bySec[r[2]] || 0) + 1; });
-  console.log(term + ' ' + code + ': ' + rows.length + ' คน · '
-    + Object.keys(bySec).sort().map(s => 'Sec ' + s + ' = ' + bySec[s]).join(', ')
-    + (skipped.length ? '\nข้าม ' + skipped.length + ' แถว: ' + skipped.join(', ') : ''));
-}
-
-function currentTerm_() {
-  const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Settings');
-  const v = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 2).getValues();
-  const row = v.find(r => String(r[0]).trim() === 'CURRENT_TERM');
-  return row && String(row[1]).trim() ? String(row[1]).trim() : CURRENT_TERM;
-}
-
-const WEEKS_SOURCE = {
-  id: '1DGugtJRxR-cdTjZbox2EqwuqTw-LdT6NjWoMQxMcQiY',
-  tab: 'Weeks',
-  course_code: 'CA 2301',
-};
-
-function importWeeks() {
-  const src = SpreadsheetApp.openById(WEEKS_SOURCE.id).getSheetByName(WEEKS_SOURCE.tab);
-  if (!src) throw new Error('ไม่พบแท็บ ' + WEEKS_SOURCE.tab + ' ในไฟล์ต้นทาง');
-  const term = currentTerm_();
-  const code = WEEKS_SOURCE.course_code;
-  const v = src.getDataRange().getValues();
-  const head = v[0].map(h => String(h).trim().toLowerCase());
-  const c = n => head.indexOf(n);
-  const cS = c('section'), cW = c('week'), cD = c('date'), cSt = c('status'), cN = c('note');
-  if (cS < 0 || cW < 0 || cD < 0) throw new Error('ต้นทางต้องมีคอลัมน์ Section, Week, Date');
-
-  const rows = [];
-  const makeups = [];
-  const skipped = [];
-  v.slice(1).forEach((r, i) => {
-    const m = String(r[cS]).match(/(\d+)/);
-    const w = parseInt(String(r[cW]).replace(/\D/g, ''), 10);
-    if (!m || isNaN(w) || !(r[cD] instanceof Date)) {
-      if (String(r[cS]).trim() || String(r[cW]).trim()) skipped.push('แถว ' + (i + 2));
-      return;
-    }
-    const sec = ('0' + parseInt(m[1], 10)).slice(-2);
-    const st = cSt >= 0 ? String(r[cSt]).trim() : '';
-    const note = cN >= 0 ? String(r[cN]).trim() : '';
-    if (/ชดเชย/.test(st)) { makeups.push({ sec: sec, week: w, date: r[cD], note: note, row: i + 2 }); return; }
-    rows.push([term, code, sec, w, r[cD], /งด|หยุด|ยกเลิก/.test(st) ? 'งดคลาส' : 'ปกติ', '', note]);
-  });
-
-  const notes = [];
-  makeups.forEach(mk => {
-    const target = rows.find(r => r[2] === mk.sec && r[3] === mk.week && r[5] === 'งดคลาส');
-    if (target) {
-      target[6] = mk.date;
-      if (mk.note) target[7] = target[7] ? target[7] + ' · ' + mk.note : mk.note;
-    } else {
-      rows.push([term, code, mk.sec, mk.week, mk.date, 'ปกติ', '', 'ชดเชย' + (mk.note ? ' · ' + mk.note : '')]);
-      notes.push('แถว ' + mk.row + ': ชดเชย S' + mk.sec + ' Week ' + mk.week + ' ไม่มีแถวงดเรียนคู่กัน ใส่เป็นคาบปกติ');
-    }
-  });
-  rows.sort((a, b) => a[2].localeCompare(b[2]) || a[3] - b[3] || a[4] - b[4]);
-
-  const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Weeks');
-  const keep = sh.getLastRow() > 1
-    ? sh.getRange(2, 1, sh.getLastRow() - 1, 8).getValues()
-        .filter(r => String(r[0]).trim() && !(String(r[0]).trim() === term && String(r[1]).trim() === code))
-    : [];
-  const all = keep.concat(rows);
-  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 8).clearContent();
-  if (all.length) sh.getRange(2, 1, all.length, 8).setValues(all);
-
-  const bySec = {};
-  rows.forEach(r => {
-    const o = bySec[r[2]] || (bySec[r[2]] = { n: 0, off: 0, mk: 0 });
-    o.n++; if (r[5] === 'งดคลาส') o.off++; if (r[6]) o.mk++;
-  });
-  console.log(term + ' ' + code + ': ' + rows.length + ' แถว\n'
-    + Object.keys(bySec).sort().map(s => 'Sec ' + s + ' = ' + bySec[s].n + ' Week (งดคลาส ' + bySec[s].off + ', มีชดเชย ' + bySec[s].mk + ')').join('\n')
-    + (notes.length ? '\n' + notes.join('\n') : '')
-    + (skipped.length ? '\nข้าม: ' + skipped.join(', ') : ''));
-}
-
-const FORM_SOURCE = {
-  id: '1DGugtJRxR-cdTjZbox2EqwuqTw-LdT6NjWoMQxMcQiY',
-  tab: 'leave_form',
-  course_code: 'CA 2301',
-};
-
-function matchLeaveForm() {
-  const src = SpreadsheetApp.openById(FORM_SOURCE.id).getSheetByName(FORM_SOURCE.tab);
-  if (!src) throw new Error('ไม่พบแท็บ ' + FORM_SOURCE.tab + ' ในไฟล์ต้นทาง');
-  const term = currentTerm_();
-  const code = FORM_SOURCE.course_code;
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-
-  const roster = {};
-  const st = ss.getSheetByName('Students');
-  if (st.getLastRow() > 1) st.getRange(2, 1, st.getLastRow() - 1, 5).getValues().forEach(r => {
-    if (String(r[0]).trim() === term && String(r[1]).trim() === code) roster[String(r[3]).trim()] = { sec: String(r[2]).trim(), name: String(r[4]).trim() };
-  });
-
-  const classes = {};
-  const wk = ss.getSheetByName('Weeks');
-  if (wk.getLastRow() > 1) wk.getRange(2, 1, wk.getLastRow() - 1, 8).getValues().forEach(r => {
-    if (String(r[0]).trim() !== term || String(r[1]).trim() !== code || !(r[4] instanceof Date)) return;
-    const status = String(r[5]).trim();
-    const makeup = r[6] instanceof Date ? r[6] : null;
-    const live = status === 'ปกติ' || (status === 'งดคลาส' && makeup);
-    (classes[String(r[2]).trim()] = classes[String(r[2]).trim()] || []).push({
-      week: Number(r[3]), status: status, at: status === 'งดคลาส' && makeup ? makeup : r[4], orig: r[4], live: live });
-  });
-
-  const out = [];
-  const v = src.getDataRange().getValues();
-  v.slice(1).forEach((r, i) => {
-    const ts = r[0], email = String(r[1]).trim();
-    if (!ts && !email) return;
-    const sid = (email.match(/^(\d{7,10})@/) || [])[1] || '';
-    const notes = [];
-    const who = roster[sid];
-    let day = null;
-    if (r[5] instanceof Date) day = new Date(r[5].getTime());
-    else {
-      const m = String(r[5]).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-      if (m) day = new Date(Number(m[3]), Number(m[1]) - 1, Number(m[2]));
-    }
-    if (day && day.getFullYear() > 2400) { day.setFullYear(day.getFullYear() - 543); notes.push('แปลงปี พ.ศ.'); }
-    if (day) day.setHours(0, 0, 0, 0);
-
-    let week = '', classAt = '';
-    if (!sid) notes.push('อีเมลไม่ใช่รหัสนักศึกษา');
-    else if (!who) notes.push('ไม่พบในรายชื่อ');
-    else if (!day) notes.push('อ่านวันที่ลาไม่ได้');
-    else {
-      const formSec = (String(r[3]).match(/(\d+)/) || [])[1];
-      if (formSec && ('0' + parseInt(formSec, 10)).slice(-2) !== who.sec) notes.push('Section ในฟอร์ม ' + formSec + ' ≠ รายชื่อ ' + who.sec);
-      const mon = mondayOf_(day);
-      const same = (classes[who.sec] || []).filter(c => mondayOf_(c.at) === mon || mondayOf_(c.orig) === mon);
-      const hit = same.filter(c => c.live && mondayOf_(c.at) === mon)
-        .sort((a, b) => Math.abs(dayOf_(a.at) - day) - Math.abs(dayOf_(b.at) - day))[0];
-      if (hit) {
-        week = hit.week; classAt = hit.at;
-        if (dayOf_(hit.at) !== day.getTime()) notes.push('วันที่ลาไม่ตรงวันคาบ');
-        if (hit.status === 'งดคลาส') notes.push('คาบชดเชย');
-      } else if (same.length) {
-        notes.push('ตรงสัปดาห์' + same[0].status + ' (Week ' + same[0].week + ')');
-      } else {
-        notes.push('ไม่มีคาบในสัปดาห์นั้น');
-      }
-    }
-    out.push([i + 2, ts, sid, who ? who.name : '', who ? who.sec : '', String(r[4]).trim(), day || String(r[5]), week, classAt, notes.join(' · ')]);
-  });
-
-  let sh = ss.getSheetByName('FormMatch');
-  if (!sh) sh = ss.insertSheet('FormMatch');
-  sh.clearContents();
-  const head = ['form_row', 'timestamp', 'student_id', 'name', 'section', 'type', 'leave_date', 'week', 'class_date', 'note'];
-  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
-  sh.setFrozenRows(1);
-  if (out.length) {
-    sh.getRange(2, 1, out.length, head.length).setValues(out);
-    sh.getRange(2, 2, out.length, 1).setNumberFormat('d/M/yyyy HH:mm');
-    sh.getRange(2, 7, out.length, 1).setNumberFormat('d/M/yyyy');
-    sh.getRange(2, 9, out.length, 1).setNumberFormat('d/M/yyyy HH:mm');
-  }
-  const ok = out.filter(r => r[7] !== '').length;
-  console.log('leave_form ' + out.length + ' แถว: จับคู่ได้ ' + ok + ', ไม่ได้ ' + (out.length - ok) + ' (ดูคอลัมน์ note ในแท็บ FormMatch)');
-}
-
-function dayOf_(d) { const x = new Date(d.getTime()); x.setHours(0, 0, 0, 0); return x.getTime(); }
-function mondayOf_(d) { const x = new Date(dayOf_(d)); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.getTime(); }
-
-function importLeaveForm() {
-  matchLeaveForm();
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-  const term = currentTerm_();
-  const code = FORM_SOURCE.course_code;
-  const form = SpreadsheetApp.openById(FORM_SOURCE.id).getSheetByName(FORM_SOURCE.tab).getDataRange().getValues();
-  const fm = ss.getSheetByName('FormMatch');
-  const match = fm.getRange(2, 1, Math.max(fm.getLastRow() - 1, 1), 10).getValues().filter(r => r[0] !== '');
-
-  const leave = ss.getSheetByName('Leave');
-  const done = {};
-  if (leave.getLastRow() > 1) leave.getRange(2, 1, leave.getLastRow() - 1, 4).getValues().forEach(r => {
-    if (r[0] instanceof Date) done[r[0].getTime() + '|' + String(r[3]).trim()] = true;
-  });
-
-  const rows = [];
-  let ok = 0, wait = 0, dup = 0;
-  match.forEach(m => {
-    const src = form[Number(m[0]) - 1] || [];
-    const ts = m[1] instanceof Date ? m[1] : null;
-    const sid = String(m[2]).trim() || ((String(src[1]).match(/^(\d{7,10})@/) || [])[1] || '');
-    if (!ts || !sid) return;
-    if (done[ts.getTime() + '|' + sid]) { dup++; return; }
-    done[ts.getTime() + '|' + sid] = true;
-    const matched = m[7] !== '';
-    const sec = String(m[4]).trim() || ('0' + ((String(src[3]).match(/(\d+)/) || [])[1] || '')).slice(-2);
-    rows.push([ts, term, '', sid, code, sec, matched ? Number(m[7]) : '', String(m[5]).trim(), String(src[6] || '').trim(), matched ? 'อนุมัติ' : 'รอพิจารณา']);
-    if (matched) ok++; else wait++;
-  });
-
-  if (rows.length) leave.getRange(leave.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
-  console.log('นำเข้า ' + rows.length + ' ใบ: อนุมัติ ' + ok + ', รอพิจารณา ' + wait + (dup ? ' · ข้ามที่นำเข้าแล้ว ' + dup : ''));
-}
-
-/* ===== LIFF API (นักศึกษา: ดูประวัติ + ยื่นใบลา) ===== */
-
-const REGIST = { id: '1Rw_kEmdJmF1bq5_E3Md3dF-FgjFRhar_C-t2Hmr5D1c', tab: 'Students' };
-const RULES = { SICK_BEFORE: 7, SICK_AFTER: 3, PERSONAL_BEFORE: 7 };
-const DAY_MS = 86400000;
-const TYPES = ['ลาป่วย', 'ลากิจ'];
-const INACTIVE = ['ไม่อนุมัติ', 'ยกเลิก'];
-
-function doGet() {
-  return ContentService.createTextOutput('LeaveCenter API OK');
-}
-
-function doPost(e) {
-  let out;
+async function send() {
+  if (!form.reason.trim()) { notice = { ok: false, text: 'กรุณาระบุเหตุผล' }; render(); return; }
+  busy = true; render();
   try {
-    const b = JSON.parse(e.postData.contents || '{}');
-    const uid = verifyIdToken_(b.idToken);
-    if (b.action === 'me') out = me_(uid);
-    else if (b.action === 'submit') out = submit_(uid, b);
-    else if (b.action === 'view') out = view_(uid, b);
-    else out = { ok: false, message: 'ไม่รู้จักคำสั่ง' };
-  } catch (err) {
-    out = { ok: false, message: String(err && err.message || err) };
-  }
-  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+    const res = await api({ action: 'submit', code: form.code, week: form.week, type: form.type, reason: form.reason });
+    if (res.ok) { data = res; mine = res; form.reason = ''; notice = { ok: true, text: res.message }; }
+    else notice = { ok: false, text: res.message };
+  } catch (e) { notice = { ok: false, text: 'ส่งไม่สำเร็จ กรุณาลองใหม่' }; }
+  busy = false; render();
 }
 
-function verifyIdToken_(idToken) {
-  if (!idToken) throw new Error('ไม่พบ ID token ของ LINE');
-  const ids = String(PropertiesService.getScriptProperties().getProperty('LINE_LOGIN_CHANNEL_ID') || '')
-    .split(',').map(s => s.trim()).filter(Boolean);
-  if (!ids.length) throw new Error('ยังไม่ได้ตั้ง LINE_LOGIN_CHANNEL_ID ใน Script Properties');
-  for (const cid of ids) {
-    const res = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/verify',
-      { method: 'post', payload: { id_token: idToken, client_id: cid }, muteHttpExceptions: true });
-    if (res.getResponseCode() === 200) return JSON.parse(res.getContentText()).sub;
-  }
-  throw new Error('ยืนยันตัวตน LINE ไม่สำเร็จ กรุณาปิดแล้วเปิดหน้านี้ใหม่');
-}
-
-function studentIdOf_(uid) {
-  const sh = SpreadsheetApp.openById(REGIST.id).getSheetByName(REGIST.tab);
-  const v = sh ? sh.getDataRange().getValues() : [];
-  for (let i = v.length - 1; i >= 1; i--) {
-    if (!v[i].some(c => String(c).trim() === uid)) continue;
-    const id = v[i].find(c => !(c instanceof Date) && /^\d{7,10}$/.test(String(c).trim()));
-    if (id !== undefined) return String(id).trim();
-  }
-  return '';
-}
-
-function data_() {
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-  const val = name => {
-    const sh = ss.getSheetByName(name);
-    return sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues() : [];
-  };
-  return { ss: ss, term: currentTerm_(), courses: val('Courses'), students: val('Students'), weeks: val('Weeks'), leave: val('Leave') };
-}
-
-const t_ = v => String(v === null || v === undefined ? '' : v).trim();
-const TH_DAY = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
-function fmt_(d, p) { return Utilities.formatDate(d, Session.getScriptTimeZone() || 'Asia/Bangkok', p); }
-function label_(d) { return TH_DAY[d.getDay()] + ' ' + fmt_(d, 'd/M HH:mm'); }
-
-function enrolled_(d, sid) {
-  return d.students.filter(r => t_(r[0]) === d.term && t_(r[3]) === sid).map(r => {
-    const c = d.courses.find(x => t_(x[0]) === d.term && t_(x[1]) === t_(r[1]));
-    return { code: t_(r[1]), sec: t_(r[2]), name: c ? t_(c[2]) : '', student: t_(r[4]) };
-  });
-}
-
-function classes_(d, code, sec) {
-  return d.weeks.filter(r => t_(r[0]) === d.term && t_(r[1]) === code && t_(r[2]) === sec && r[4] instanceof Date)
-    .map(r => {
-      const status = t_(r[5]);
-      const makeup = r[6] instanceof Date ? r[6] : null;
-      const live = status === 'ปกติ' || (status === 'งดคลาส' && !!makeup);
-      return { week: Number(r[3]), at: status === 'งดคลาส' && makeup ? makeup : r[4], status: status, makeup: status === 'งดคลาส' && !!makeup, live: live };
-    }).sort((a, b) => a.week - b.week);
-}
-
-function taken_(d, sid, code) {
-  const out = {};
-  d.leave.forEach(r => {
-    if (t_(r[1]) === d.term && t_(r[3]) === sid && t_(r[4]) === code && t_(r[6]) !== '' && INACTIVE.indexOf(t_(r[9])) < 0) {
-      out[Number(r[6])] = t_(r[9]);
-    }
-  });
-  return out;
-}
-
-function allow_(c, type, now) {
-  if (!c.live) return false;
-  const ms = c.at.getTime() - now.getTime();
-  if (type === 'ลาป่วย') return ms <= RULES.SICK_BEFORE * DAY_MS && -ms <= RULES.SICK_AFTER * DAY_MS;
-  if (type === 'ลากิจ') return ms > 0 && ms <= RULES.PERSONAL_BEFORE * DAY_MS;
-  return false;
-}
-
-function isAdmin_(uid) {
-  const sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Settings');
-  const v = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 2).getValues();
-  const row = v.find(r => t_(r[0]) === 'ADMIN_UID');
-  return !!row && t_(row[1]).split(',').map(x => x.trim()).indexOf(uid) >= 0;
-}
-
-function me_(uid) {
-  const admin = isAdmin_(uid);
-  const sid = studentIdOf_(uid);
-  if (!sid) return { ok: true, registered: false, admin: admin, uid: uid };
-  const out = payload_(sid);
-  out.admin = admin;
-  return out;
-}
-
-function view_(uid, b) {
-  if (!isAdmin_(uid)) return { ok: false, message: 'เฉพาะผู้สอน' };
-  const sid = t_(b.sid);
-  if (!/^\d{7,10}$/.test(sid)) return { ok: false, message: 'กรอกรหัสนักศึกษา 7–10 หลัก' };
-  const out = payload_(sid);
-  if (!out.courses.length && !out.history.length) return { ok: false, message: 'ไม่พบรหัส ' + sid + ' ในรายชื่อเทอมนี้' };
-  out.admin = true;
-  out.viewAs = true;
-  return out;
-}
-
-function payload_(sid) {
-  const d = data_();
-  const now = new Date();
-  const courses = enrolled_(d, sid).map(c => {
-    const taken = taken_(d, sid, c.code);
-    return {
-      code: c.code, sec: c.sec, name: c.name,
-      weeks: classes_(d, c.code, c.sec).map(w => ({
-        week: w.week, label: 'Week ' + w.week + ' · ' + label_(w.at) + (w.makeup ? ' (ชดเชย)' : ''),
-        status: w.status, taken: taken[w.week] || '',
-        sick: !taken[w.week] && allow_(w, 'ลาป่วย', now),
-        personal: !taken[w.week] && allow_(w, 'ลากิจ', now),
-      })),
-    };
-  });
-  const history = d.leave.filter(r => t_(r[3]) === sid).map(r => ({
-    createdAt: r[0] instanceof Date ? fmt_(r[0], 'd/M/yyyy HH:mm') : t_(r[0]),
-    term: t_(r[1]), code: t_(r[4]), sec: t_(r[5]), week: t_(r[6]), type: t_(r[7]), reason: t_(r[8]), status: t_(r[9]),
-    sort: r[0] instanceof Date ? r[0].getTime() : 0,
-  })).sort((a, b) => b.sort - a.sort);
-  const name = enrolled_(d, sid).map(c => c.student).find(Boolean) || '';
-  return { ok: true, registered: true, sid: sid, name: name, term: d.term, courses: courses, history: history,
-           rules: RULES };
-}
-
-function submit_(uid, b) {
-  const sid = studentIdOf_(uid);
-  if (!sid) return { ok: false, message: 'ยังไม่ได้ลงทะเบียน LINE' };
-  const type = t_(b.type), code = t_(b.code), week = Number(b.week), reason = t_(b.reason);
-  if (TYPES.indexOf(type) < 0) return { ok: false, message: 'เลือกประเภทการลา' };
-  if (!reason) return { ok: false, message: 'กรุณาระบุเหตุผล' };
-
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+(async () => {
   try {
-    const d = data_();
-    const c = enrolled_(d, sid).find(x => x.code === code);
-    if (!c) return { ok: false, message: 'ไม่พบรายวิชานี้ในรายชื่อของคุณ' };
-    const w = classes_(d, code, c.sec).find(x => x.week === week);
-    if (!w) return { ok: false, message: 'ไม่พบ Week ' + week + ' ใน Section ' + c.sec };
-    if (taken_(d, sid, code)[week]) return { ok: false, message: 'Week ' + week + ' มีใบลาอยู่แล้ว' };
-    if (!allow_(w, type, new Date())) {
-      return { ok: false, message: type === 'ลาป่วย'
-        ? 'ลาป่วยยื่นได้ตั้งแต่ ' + RULES.SICK_BEFORE + ' วันก่อนคาบ ถึง ' + RULES.SICK_AFTER + ' วันหลังคาบ'
-        : 'ลากิจยื่นได้ล่วงหน้าไม่เกิน ' + RULES.PERSONAL_BEFORE + ' วัน และต้องยื่นก่อนเริ่มคาบ' };
-    }
-    d.ss.getSheetByName('Leave').appendRow([new Date(), d.term, uid, sid, code, c.sec, week, type, reason, 'รอพิจารณา']);
-  } finally {
-    lock.releaseLock();
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login(); return; }
+    token = liff.getIDToken();
+    data = await api({ action: 'me' });
+    if (!data.ok) { app.innerHTML = `<p class="center">${esc(data.message)}</p>`; return; }
+    mine = data;
+    render();
+  } catch (e) {
+    app.innerHTML = `<p class="center">เปิดหน้าไม่สำเร็จ: ${esc(e.message || e)}</p>`;
   }
-  const out = me_(uid);
-  out.message = 'ยื่นใบลาแล้ว รอผู้สอนพิจารณา';
-  return out;
-}
+})();
+</script>
+</body>
+</html>
