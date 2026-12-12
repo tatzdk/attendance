@@ -90,8 +90,11 @@ async function viewAs() {
 function render() {
   if (!data.registered && !data.viewAs) {
     app.innerHTML = (notice ? `<div class="msg ${notice.ok ? 'ok' : 'err'}">${esc(notice.text)}</div>` : '') + adminBox()
-      + '<p class="center">บัญชี LINE นี้ยังไม่ได้ลงทะเบียนรหัสนักศึกษา<br>กรุณาลงทะเบียนก่อน แล้วเปิดหน้านี้ใหม่</p>';
+      + '<p class="center">บัญชี LINE นี้ยังไม่ได้ลงทะเบียนรหัสนักศึกษา<br>กรุณาลงทะเบียนก่อน แล้วเปิดหน้านี้ใหม่</p>'
+      + (data.uid ? `<p class="hint" style="text-align:center">UID ของบัญชีนี้<br><code id="uid" style="user-select:all;word-break:break-all">${esc(data.uid)}</code><br><button class="back" id="copy" style="margin-top:8px">คัดลอก UID</button></p>` : '');
     bindAdmin();
+    const cp = document.getElementById('copy');
+    if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(data.uid); cp.textContent = 'คัดลอกแล้ว'; } catch (e) { cp.textContent = 'กดค้างที่ UID เพื่อคัดลอก'; } };
     return;
   }
   const courses = data.courses || [];
