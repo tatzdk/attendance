@@ -103,6 +103,15 @@
   .edit label { margin: 0 0 4px; }
   .edit .save { grid-column: 1 / -1; padding: .5rem; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; cursor: pointer; }
   .t-off { color: var(--leave); }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+  .head header { min-width: 0; padding-right: 8px; }
+  .head .look { align-items: stretch; padding-left: 8px; min-width: 0; }
+  .head .look .row { width: 100%; }
+  .head .look input { flex: 1; width: auto; min-width: 0; }
+  .secsel { display: inline-block; width: auto; max-width: 100%; margin-top: 4px; padding: .25rem 1.8rem .25rem .6rem; font-size: .875rem; font-weight: 600; }
+  .search { margin-top: 14px; width: 100%; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+  .found { margin: 8px 0 0; font-size: .8125rem; color: var(--muted); }
+  .miss { margin: 6px 0 0; font-size: .8125rem; color: var(--absent); } .miss.none { color: var(--muted); }
   .count { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--bg); font-size: .875rem; }
   .count b { font-weight: 600; } .count.warn { color: var(--absent); }
   .need { color: var(--absent); font-weight: 600; }
@@ -119,7 +128,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxloqru6b72QwmRjgmlqHte
 const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 let token = '', data = null, mine = null, lookup = '', tab = 'form', notice = null, busy = false;
-let ttab = 'wait', editing = null, picks = {}, upload = null, shown = {};
+let ttab = 'wait', editing = null, picks = {}, upload = null, shown = {}, tsec = 'all', tq = '';
 let form = { code: '', type: 'ลาป่วย', week: '', reason: '' };
 
 async function api(body) {
@@ -195,6 +204,7 @@ function reqCard(r) {
     <div class="top"><span class="who">${esc(r.name || r.sid)}</span><span class="meta">${esc(r.sid)} · Sec ${esc(r.sec)}</span></div>
     <p class="what"><b class="${r.type === 'ลาราชการ' ? 't-off' : ''}">${esc(r.type)}</b> · ${esc(r.code)} · ${r.week ? esc(r.label) : '<span class="pill">ยังไม่ระบุ Week</span>'}</p>
     <p class="why">${esc(r.reason || '-')}</p>
+    <p class="miss ${(r.miss || []).length ? '' : 'none'}">${(r.miss || []).length ? 'ขาดโดยไม่ได้ส่งใบลา: ' + r.miss.map(w => 'Week ' + w).join(', ') + ' (' + r.miss.length + ' ครั้ง)' : 'ไม่มีสัปดาห์ที่ขาดโดยไม่ได้ส่งใบลา'}</p>
     ${r.fileId ? `<p class="meta" style="margin:4px 0 0"><button class="editbtn" data-file="${r.row}">${shown[r.row] ? 'ซ่อนหลักฐาน' : 'ดูหลักฐาน'}</button></p>
       ${shown[r.row] ? `<div class="fileview">${shown[r.row].img ? `<img src="${shown[r.row].img}" alt="หลักฐาน">` : 'เปิดไฟล์ในหน้าต่างใหม่แล้ว'}</div>` : ''}` : ''}
     <p class="meta" style="margin:4px 0 0">ยื่น ${esc(r.createdAt)}${r.fromForm ? ' · ฟอร์มเดิม' : ''}${r.note ? ' · ' + esc(r.note) : ''} ·
@@ -213,10 +223,20 @@ function reqCard(r) {
 function renderTeacher() {
   const T = data.teacher;
   const pending = T.requests.filter(r => r.status === 'รอพิจารณา').length;
-  const list = T.requests.filter(r => ttab === 'wait' ? r.status === 'รอพิจารณา' : r.status !== 'รอพิจารณา');
+  const inTab = T.requests.filter(r => ttab === 'wait' ? r.status === 'รอพิจารณา' : r.status !== 'รอพิจารณา');
+  const secs = T.sections || [];
+  const multi = new Set(secs.map(k => k.split('|')[0])).size > 1;
+  const inSec = (r, k) => k === 'all' || (r.code + '|' + r.sec) === k;
+  const cnt = k => inTab.filter(r => inSec(r, k)).length;
+  const q = tq.toLowerCase();
+  const list = inTab.filter(r => inSec(r, tsec) && (ttab === 'wait' || !q || r.sid.includes(q) || (r.name || '').toLowerCase().includes(q)));
   app.innerHTML = `
     <div class="head">
-      <header><p>ระบบลา · ${esc(T.term)}</p><h1>${esc(T.name)}</h1><p>ผู้สอน</p></header>
+      <header><p>ระบบลา · ${esc(T.term)}</p><h1>${esc(T.name)}</h1>
+        <select class="secsel" id="tsec">${['all'].concat(secs).map(k => {
+          const [c, sc] = k.split('|');
+          return `<option value="${esc(k)}" ${k === tsec ? 'selected' : ''}>${k === 'all' ? 'ทุก Section' : (multi ? esc(c) + ' · ' : '') + 'Section ' + esc(sc)} (${cnt(k)})</option>`;
+        }).join('')}</select></header>
       <div class="look"><span>ดูหน้าจอนักศึกษา</span><div class="row"><input id="lookup" inputmode="numeric" placeholder="รหัสนักศึกษา" value="${esc(lookup)}"><button id="view">ดู</button></div></div>
     </div>
     <nav class="tabs">
@@ -224,9 +244,17 @@ function renderTeacher() {
       <button data-ttab="done" aria-selected="${ttab === 'done'}">อนุมัติแล้ว</button>
     </nav>
     ${msgBox()}
+    ${ttab === 'done' ? `<input class="search" id="tq" placeholder="ค้นหารหัสหรือชื่อนักศึกษา" value="${esc(tq)}">${tq ? `<p class="found">พบ ${list.length} รายการ</p>` : ''}` : ''}
     ${list.length ? list.map(reqCard).join('') : `<p class="center" style="margin:10vh 0">${ttab === 'wait' ? 'ไม่มีใบลารออนุมัติ' : 'ยังไม่มีรายการ'}</p>`}`;
   bind();
   document.querySelectorAll('[data-ttab]').forEach(b => b.onclick = () => { ttab = b.dataset.ttab; editing = null; notice = null; renderTeacher(); });
+  const ts = document.getElementById('tsec');
+  if (ts) ts.onchange = e => { tsec = e.target.value; renderTeacher(); };
+  const tqi = document.getElementById('tq');
+  if (tqi) tqi.oninput = e => {
+    tq = e.target.value.trim(); const pos = e.target.selectionStart; renderTeacher();
+    const n = document.getElementById('tq'); n.focus(); n.setSelectionRange(pos, pos);
+  };
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const r = Number(b.dataset.edit); editing = editing === r ? null : r; renderTeacher(); });
   document.querySelectorAll('[data-pick]').forEach(x => x.onchange = () => { picks[x.dataset.pick] = x.value; renderTeacher(); });
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
