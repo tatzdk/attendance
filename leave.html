@@ -103,6 +103,11 @@
   .edit label { margin: 0 0 4px; }
   .edit .save { grid-column: 1 / -1; padding: .5rem; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; cursor: pointer; }
   .t-off { color: var(--leave); }
+  .count { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--bg); font-size: .875rem; }
+  .count b { font-weight: 600; } .count.warn { color: var(--absent); }
+  .need { color: var(--absent); font-weight: 600; }
+  input[type=file] { width: 100%; font-size: .875rem; }
+  .fileview { margin-top: 10px; } .fileview img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -114,7 +119,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxloqru6b72QwmRjgmlqHte
 const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 let token = '', data = null, mine = null, lookup = '', tab = 'form', notice = null, busy = false;
-let ttab = 'wait', editing = null, picks = {};
+let ttab = 'wait', editing = null, picks = {}, upload = null, shown = {};
 let form = { code: '', type: 'ลาป่วย', week: '', reason: '' };
 
 async function api(body) {
@@ -145,6 +150,9 @@ function formPanel() {
   const ws = weeksFor();
   if (!ws.some(w => String(w.week) === String(form.week))) form.week = ws.length ? String(ws[0].week) : '';
   const r = data.rules || {};
+  const course = courses.find(c => c.code === form.code) || {};
+  const need = form.type === 'ลากิจ' && course.evidence;
+  const mw = (course.missedWeeks || []).map(x => 'Week ' + x.week + ' ' + x.why).join(', ');
   return `<div class="slate"><div class="slate-bar"></div><div class="slate-body">
     <h2>ยื่นใบลา</h2>
     <label>รายวิชา</label>
@@ -158,9 +166,13 @@ function formPanel() {
     <p class="hint">${form.type === 'ลาป่วย'
       ? `ยื่นล่วงหน้าได้ไม่เกิน ${r.SICK_BEFORE} วัน ย้อนหลังได้ไม่เกิน ${r.SICK_AFTER} วัน`
       : `ยื่นล่วงหน้าได้ไม่เกิน ${r.PERSONAL_BEFORE} วัน และก่อนเริ่มคาบ`}</p>
+    <p class="count ${course.evidence ? 'warn' : ''}">ขาดและลาแล้ว <b>${course.missed || 0}</b> ครั้ง${mw ? ' (' + esc(mw) + ')' : ''}${course.evidence ? '<br>ครบ ' + r.EVIDENCE_AT + ' ครั้งแล้ว ลากิจต้องแนบหลักฐาน' : ''}</p>
     <label>เหตุผล</label>
     <textarea id="reason" placeholder="ระบุเหตุผลการลา">${esc(form.reason)}</textarea>
-    <button class="go" id="send" ${!ws.length || busy || data.viewAs ? 'disabled' : ''}>${data.viewAs ? 'ดูอย่างเดียว' : busy ? 'กำลังส่ง…' : 'ยื่นใบลา'}</button>
+    <label>หลักฐาน (รูปหรือ PDF ไม่เกิน ${r.MAX_FILE_MB} MB) ${need ? '<span class="need">จำเป็น</span>' : '(ถ้ามี)'}</label>
+    <input type="file" id="file" accept="image/*,application/pdf">
+    ${upload ? `<p class="hint">แนบแล้ว: ${esc(upload.name)}</p>` : ''}
+    <button class="go" id="send" ${!ws.length || busy || data.viewAs || (need && !upload) ? 'disabled' : ''}>${data.viewAs ? 'ดูอย่างเดียว' : busy ? 'กำลังส่ง…' : 'ยื่นใบลา'}</button>
   </div></div>`;
 }
 
@@ -183,6 +195,8 @@ function reqCard(r) {
     <div class="top"><span class="who">${esc(r.name || r.sid)}</span><span class="meta">${esc(r.sid)} · Sec ${esc(r.sec)}</span></div>
     <p class="what"><b class="${r.type === 'ลาราชการ' ? 't-off' : ''}">${esc(r.type)}</b> · ${esc(r.code)} · ${r.week ? esc(r.label) : '<span class="pill">ยังไม่ระบุ Week</span>'}</p>
     <p class="why">${esc(r.reason || '-')}</p>
+    ${r.fileId ? `<p class="meta" style="margin:4px 0 0"><button class="editbtn" data-file="${r.row}">${shown[r.row] ? 'ซ่อนหลักฐาน' : 'ดูหลักฐาน'}</button></p>
+      ${shown[r.row] ? `<div class="fileview">${shown[r.row].img ? `<img src="${shown[r.row].img}" alt="หลักฐาน">` : 'เปิดไฟล์ในหน้าต่างใหม่แล้ว'}</div>` : ''}` : ''}
     <p class="meta" style="margin:4px 0 0">ยื่น ${esc(r.createdAt)}${r.fromForm ? ' · ฟอร์มเดิม' : ''}${r.note ? ' · ' + esc(r.note) : ''} ·
       <button class="editbtn" data-edit="${r.row}">${editing === r.row ? 'ปิด' : 'แก้ไขประเภท/Week'}</button></p>
     ${editing === r.row ? `<div class="edit">
@@ -221,10 +235,29 @@ function renderTeacher() {
     if (picks[row]) body.week = picks[row];
     decide(row, body);
   });
+  document.querySelectorAll('[data-file]').forEach(b => b.onclick = () => showFile(Number(b.dataset.file)));
   document.querySelectorAll('[data-save]').forEach(b => b.onclick = () => {
     const row = Number(b.dataset.save);
     decide(row, { type: document.getElementById('et').value, week: document.getElementById('ew').value });
   });
+}
+
+async function showFile(row) {
+  if (shown[row]) { delete shown[row]; renderTeacher(); return; }
+  const r = data.teacher.requests.find(x => x.row === row);
+  busy = true; renderTeacher();
+  try {
+    const res = await api({ action: 'file', fileId: r.fileId });
+    if (!res.ok) notice = { ok: false, text: res.message };
+    else if (/^image\//.test(res.mime)) shown[row] = { img: 'data:' + res.mime + ';base64,' + res.data };
+    else {
+      const bin = atob(res.data), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      window.open(URL.createObjectURL(new Blob([u8], { type: res.mime })), '_blank');
+      shown[row] = { pdf: true };
+    }
+  } catch (e) { notice = { ok: false, text: 'เปิดไฟล์ไม่สำเร็จ' }; }
+  busy = false; renderTeacher();
 }
 
 async function decide(row, body) {
@@ -268,9 +301,18 @@ function bind() {
   const $ = id => document.getElementById(id);
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; notice = null; render(); });
   document.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { form.type = b.dataset.type; notice = null; render(); });
-  if ($('code')) $('code').onchange = e => { form.code = e.target.value; notice = null; render(); };
+  if ($('code')) $('code').onchange = e => { form.code = e.target.value; notice = null; upload = null; render(); };
   if ($('week')) $('week').onchange = e => { form.week = e.target.value; };
   if ($('reason')) $('reason').oninput = e => { form.reason = e.target.value; };
+  if ($('file')) $('file').onchange = e => {
+    const f = e.target.files[0];
+    if (!f) { upload = null; render(); return; }
+    const max = ((data.rules || {}).MAX_FILE_MB || 5) * 1024 * 1024;
+    if (f.size > max) { upload = null; notice = { ok: false, text: 'ไฟล์ใหญ่เกิน ' + (data.rules || {}).MAX_FILE_MB + ' MB' }; render(); return; }
+    const rd = new FileReader();
+    rd.onload = () => { upload = { name: f.name, mime: f.type, data: String(rd.result).split(',')[1] }; notice = null; render(); };
+    rd.readAsDataURL(f);
+  };
   if ($('send') && !data.viewAs) $('send').onclick = send;
   if ($('view')) $('view').onclick = viewAs;
   if ($('lookup')) { $('lookup').oninput = e => { lookup = e.target.value.trim(); }; $('lookup').onkeydown = e => { if (e.key === 'Enter') viewAs(); }; }
@@ -293,8 +335,8 @@ async function send() {
   if (!form.reason.trim()) { notice = { ok: false, text: 'กรุณาระบุเหตุผล' }; render(); return; }
   busy = true; render();
   try {
-    const res = await api({ action: 'submit', code: form.code, week: form.week, type: form.type, reason: form.reason });
-    if (res.ok) { data = res; mine = res; form.reason = ''; notice = { ok: true, text: res.message }; tab = 'history'; }
+    const res = await api({ action: 'submit', code: form.code, week: form.week, type: form.type, reason: form.reason, file: upload });
+    if (res.ok) { data = res; mine = res; form.reason = ''; upload = null; notice = { ok: true, text: res.message }; tab = 'history'; }
     else notice = { ok: false, text: res.message };
   } catch (e) { notice = { ok: false, text: 'ส่งไม่สำเร็จ กรุณาลองใหม่' }; }
   busy = false; render();
