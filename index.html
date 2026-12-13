@@ -445,14 +445,15 @@
         if (L.pending) lines.push(`<span class="chip st-late">รออนุมัติ</span>ส่งหลังปิดรับเมื่อ ${thDateTime(L.pending.at)} โดย ${esc(L.pending.byName)} · ผู้สอนจะพิจารณาและอาจหักคะแนนส่งช้า`);
         if (L.rejected && !L.pending) lines.push('<span class="warn">ลิงก์ที่ส่งหลังปิดรับไม่ได้รับอนุมัติ</span>');
         if (msg && msg.ok) lines.push(`<span class="send-ok">${esc(msg.text)}</span>`);
-        const canSend = !previewMode() && L.hasGroup && !L.pending;
-        const showForm = canSend && (!sub || linkEdit[it.id] || L.state === 'closed');
+        const canSend = L.hasGroup && !L.pending;
+        const showForm = canSend && (!sub || linkEdit[it.id] || L.state === 'closed' || previewMode());
         if (!L.hasGroup) lines.push('<span class="warn">ไม่พบกลุ่มของคุณ กรุณาแจ้งอาจารย์</span>');
         if (showForm) {
           sendBox = `<div class="send">
             <label>${L.state === 'closed' ? 'ส่งหลังปิดรับ (ต้องรอผู้สอนอนุมัติ)' : sub ? 'ส่งลิงก์ใหม่ (จะใช้ลิงก์ล่าสุด)' : 'ลิงก์ Google Drive ของงาน (ไฟล์หรือโฟลเดอร์)'}</label>
-            <div class="row"><input data-url="${esc(it.id)}" inputmode="url" placeholder="https://drive.google.com/…" value="${esc(linkDraft[it.id] || '')}">
-              <button class="btn primary" data-send="${esc(it.id)}" ${linkBusy ? 'disabled' : ''}>${linkBusy ? 'กำลังส่ง…' : 'ส่ง'}</button></div>
+            <div class="row"><input data-url="${esc(it.id)}" inputmode="url" placeholder="https://drive.google.com/…" value="${esc(linkDraft[it.id] || '')}" ${previewMode() ? 'disabled' : ''}>
+              <button class="btn primary" data-send="${esc(it.id)}" ${linkBusy || previewMode() ? 'disabled' : ''}>${linkBusy ? 'กำลังส่ง…' : 'ส่ง'}</button></div>
+            ${previewMode() ? '<p class="hint">โหมดอาจารย์: แสดงให้ดูเท่านั้น ส่งแทนนักศึกษาไม่ได้</p>' : ''}
             ${msg && !msg.ok ? `<p class="err">${esc(msg.text)}</p>` : ''}
             <p class="hint">แชร์ไฟล์แบบ "ทุกคนที่มีลิงก์" ก่อนส่ง · สมาชิกคนใดในกลุ่มก็ส่งได้</p></div>`;
         } else if (canSend && sub && L.state === 'open') {
