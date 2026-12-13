@@ -137,6 +137,13 @@
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .btn { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: .35rem .8rem; font-size: .875rem; cursor: pointer; }
   .btn.primary { background: var(--present); border-color: var(--present); color: #fff; font-weight: 600; }
+  .send { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; background: var(--bg); }
+  .send label { display: block; font-size: .8125rem; color: var(--muted); margin-bottom: 4px; }
+  .send .row { display: flex; gap: 6px; }
+  .send input { flex: 1; min-width: 0; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font: inherit; font-size: .875rem; color: var(--ink); }
+  .send .hint { margin: 6px 0 0; font-size: .75rem; color: var(--muted); }
+  .send .err { margin: 6px 0 0; font-size: .8125rem; color: var(--absent); font-weight: 600; }
+  .send-ok { color: var(--present); font-weight: 600; }
   .empty { padding: 12px 16px; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); margin: 0; }
 
   /* PDF viewer */
@@ -188,10 +195,12 @@
 
   // สถานะของหน้า
   let sid = new URLSearchParams(location.search).get('sid') || '';
+  const previewMode = () => !!sid;
   let tab = new URLSearchParams(location.search).get('tab') === 'scores' ? 'scores' : 'attendance';
   let isAdmin = false;
   let showScores = false;   // มาจาก CONFIG.SHOW_SCORES ใน Code.gs
   let attendance = null, scores = null;
+  let linkMsg = {}, linkEdit = {}, linkDraft = {}, linkBusy = false;
 
   // ===== เรียก API =====
   async function api(action, extra) {
@@ -401,7 +410,7 @@
         lines.push(chips.join('') + (sub.count > 1 ? `ส่ง ${sub.count} ครั้ง ล่าสุด ${thDateTime(sub.at)}` : `ส่งเมื่อ ${thDateTime(sub.at)}`));
         if (sub.count > 1) lines.push(`ส่งครั้งแรก ${thDateTime(sub.firstAt)}${sub.late ? ' (หลังกำหนด)' : ''}`);
         lines.push(`ผู้ส่ง${sub.count > 1 ? 'ล่าสุด' : ''} ${esc(sub.byName)} (${esc(sub.by)})`);
-        if (sub.choice) lines.push(`หัวข้อที่เลือกในฟอร์ม: ${esc(sub.choice)}`);
+        if (sub.choice && sub.choice !== it.id + ' - ' + it.title) lines.push(`หัวข้อที่เลือกในฟอร์ม: ${esc(sub.choice)}`);
         if (sub.file) {
           lines.push(sub.file.error
             ? `<span class="warn">${esc(sub.file.error)}</span>`
@@ -418,6 +427,37 @@
       } else {
         lines.push(it.type === 'quiz' ? '<span class="chip st-pending">ยังไม่ทำ</span>' + dueLine.replace('กำหนดส่ง', 'กำหนดทำ')
                                       : '<span class="chip st-pending">ยังไม่ส่ง</span>' + dueLine);
+      }
+    }
+
+    // ส่งลิงก์งานกลุ่ม (ScoreItems.submit = link)
+    const L = it.link;
+    let sendBox = '';
+    if (L) {
+      const range = (L.openAt ? 'เปิดรับ ' + thDateTime(L.openAt) : '') + (L.openAt && L.closeAt ? ' · ' : '') + (L.closeAt ? 'ปิดรับ ' + thDateTime(L.closeAt) : '');
+      const msg = linkMsg[it.id];
+      if (L.state === 'notyet') {
+        lines.length = 0;
+        lines.push('<span class="chip st-pending">ยังไม่เปิดรับ</span>' + range);
+      } else {
+        if (L.state === 'closed') lines.push('<span class="warn">ปิดรับแล้ว</span>' + (L.closeAt ? ' เมื่อ ' + thDateTime(L.closeAt) : ''));
+        else if (L.openAt) lines.push('เปิดรับตั้งแต่ ' + thDateTime(L.openAt));
+        if (L.pending) lines.push(`<span class="chip st-late">รออนุมัติ</span>ส่งหลังปิดรับเมื่อ ${thDateTime(L.pending.at)} โดย ${esc(L.pending.byName)} · ผู้สอนจะพิจารณาและอาจหักคะแนนส่งช้า`);
+        if (L.rejected && !L.pending) lines.push('<span class="warn">ลิงก์ที่ส่งหลังปิดรับไม่ได้รับอนุมัติ</span>');
+        if (msg && msg.ok) lines.push(`<span class="send-ok">${esc(msg.text)}</span>`);
+        const canSend = !previewMode() && L.hasGroup && !L.pending;
+        const showForm = canSend && (!sub || linkEdit[it.id] || L.state === 'closed');
+        if (!L.hasGroup) lines.push('<span class="warn">ไม่พบกลุ่มของคุณ กรุณาแจ้งอาจารย์</span>');
+        if (showForm) {
+          sendBox = `<div class="send">
+            <label>${L.state === 'closed' ? 'ส่งหลังปิดรับ (ต้องรอผู้สอนอนุมัติ)' : sub ? 'ส่งลิงก์ใหม่ (จะใช้ลิงก์ล่าสุด)' : 'ลิงก์ Google Drive ของงาน (ไฟล์หรือโฟลเดอร์)'}</label>
+            <div class="row"><input data-url="${esc(it.id)}" inputmode="url" placeholder="https://drive.google.com/…" value="${esc(linkDraft[it.id] || '')}">
+              <button class="btn primary" data-send="${esc(it.id)}" ${linkBusy ? 'disabled' : ''}>${linkBusy ? 'กำลังส่ง…' : 'ส่ง'}</button></div>
+            ${msg && !msg.ok ? `<p class="err">${esc(msg.text)}</p>` : ''}
+            <p class="hint">แชร์ไฟล์แบบ "ทุกคนที่มีลิงก์" ก่อนส่ง · สมาชิกคนใดในกลุ่มก็ส่งได้</p></div>`;
+        } else if (canSend && sub && L.state === 'open') {
+          sendBox = `<div class="actions"><button class="btn" data-relink="${esc(it.id)}">ส่งลิงก์ใหม่</button></div>`;
+        }
       }
     }
 
@@ -453,6 +493,7 @@
       </div>
       ${lines.map(l => `<p class="item-line num">${l}</p>`).join('')}
       ${btns.length ? `<div class="actions">${btns.join('')}</div>` : ''}
+      ${sendBox}
     </li>`;
   }
 
@@ -520,8 +561,33 @@
   }
 
   function bindScoreActions(root) {
+    root.querySelectorAll('[data-url]').forEach(i => i.oninput = () => { linkDraft[i.dataset.url] = i.value.trim(); });
+    root.querySelectorAll('[data-relink]').forEach(b => b.onclick = () => { linkEdit[b.dataset.relink] = true; linkMsg[b.dataset.relink] = null; rerenderScores(); });
+    root.querySelectorAll('[data-send]').forEach(b => b.onclick = () => sendLink(b.dataset.send));
     root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => liff.openWindow({ url: b.dataset.open, external: true }));
     root.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => openPdf(b.dataset.pdf, b.dataset.title));
+  }
+
+  function rerenderScores() {
+    const panel = document.getElementById('panel');
+    const open = Array.from(panel.querySelectorAll('details.cat')).map(d => d.open);
+    panel.innerHTML = scoresHTML(scores);
+    panel.querySelectorAll('details.cat').forEach((d, i) => { if (open[i]) d.open = true; });
+    bindScoreActions(panel);
+  }
+
+  async function sendLink(itemId) {
+    const url = (linkDraft[itemId] || '').trim();
+    if (!url) { linkMsg[itemId] = { ok: false, text: 'กรุณาวางลิงก์งาน' }; rerenderScores(); return; }
+    linkBusy = true; rerenderScores();
+    try {
+      const res = await api('submitLink', { item: itemId, url: url });
+      if (res.ok && res.status === 'found') {
+        scores = res; linkDraft[itemId] = ''; linkEdit[itemId] = false;
+        linkMsg[itemId] = { ok: true, text: res.message };
+      } else linkMsg[itemId] = { ok: false, text: res.message || 'ส่งไม่สำเร็จ' };
+    } catch (err) { linkMsg[itemId] = { ok: false, text: 'ส่งไม่สำเร็จ กรุณาลองใหม่' }; }
+    linkBusy = false; rerenderScores();
   }
 
   // ===== PDF viewer (pdf.js) =====
