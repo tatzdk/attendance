@@ -273,12 +273,12 @@
   function adminBar(previewOf) {
     if (!isAdmin) return '';
     return `<div class="admin">
-      <p>${previewOf ? 'โหมดอาจารย์: กำลังดูหน้าจอของ ' + esc(previewOf) : 'โหมดอาจารย์'}</p>
+      <p>${previewOf ? 'โหมดอาจารย์: กำลังดูหน้าจอของ ' + esc(previewOf) + ' (แบบที่นักศึกษาเห็น)' : 'โหมดอาจารย์'}</p>
       <form id="adminForm">
         <input id="sidInput" inputmode="numeric" placeholder="รหัสนักศึกษา" value="${esc(previewOf || '')}" aria-label="รหัสนักศึกษา">
         <button type="submit">ดู</button>
       </form>
-      ${previewOf ? '<button type="button" class="mine" id="mine">กลับไปข้อมูลของฉัน</button>' : ''}
+      ${previewOf ? '<button type="button" class="mine" id="mine">กลับไปหน้าอาจารย์</button>' : ''}
     </div>`;
   }
   function bindAdmin() {
@@ -346,19 +346,20 @@
         <h1>${esc(st.name)}</h1>
         <p class="num">${esc(st.id)}, ${esc(st.section)}</p>
       </header>
-      <nav class="tabs ${isAdmin ? 't3' : ''}" role="tablist">
+      <nav class="tabs ${isAdmin && !previewMode() ? 't3' : ''}" role="tablist">
         <button role="tab" id="tab-attendance" aria-selected="${tab === 'attendance'}">การเข้าเรียน</button>
         <button role="tab" id="tab-scores" aria-selected="${tab === 'scores'}">${showScores ? 'งานและคะแนน' : 'การส่งงาน'}</button>
-        ${isAdmin ? `<button role="tab" id="tab-manage" aria-selected="${tab === 'manage'}">จัดการ</button>` : ''}
+        ${isAdmin && !previewMode() ? `<button role="tab" id="tab-manage" aria-selected="${tab === 'manage'}">จัดการ</button>` : ''}
       </nav>
       <div id="panel" role="tabpanel"></div>
       <button class="refresh" id="refresh">รีเฟรชข้อมูล</button>`;
     bindAdmin();
     document.getElementById('tab-attendance').onclick = () => switchTab('attendance');
     document.getElementById('tab-scores').onclick = () => switchTab('scores');
-    if (isAdmin) document.getElementById('tab-manage').onclick = () => switchTab('manage');
+    const tmb = document.getElementById('tab-manage');
+    if (tmb) tmb.onclick = () => switchTab('manage');
     document.getElementById('refresh').onclick = () => reload();
-    if (tab === 'manage' && !isAdmin) tab = 'attendance';
+    if (tab === 'manage' && !tmb) tab = 'attendance';
     switchTab(tab);
   }
 
