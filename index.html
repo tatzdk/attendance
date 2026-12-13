@@ -482,7 +482,7 @@
       <div class="secs">${I.sections.map(s => `<span>Sec ${s.replace('S', '')}</span>${dtInput('', it.dueBySec[s] || '', `data-sd="${s}"`)}`).join('')}</div>
       <div class="box" style="margin-top:12px">
         <div class="sw"><span>แสดงให้นักศึกษาเห็น<small>ปิด = ซ่อนงานนี้ใน LIFF</small></span>${tgl(it.show, 'f-show')}</div>
-        <div class="sw"><span>ส่งลิงก์ผ่าน LINE<small>เปิดช่องวางลิงก์ Google Drive (งานกลุ่ม)</small></span>${tgl(it.link, 'f-link')}</div>
+        <div class="sw"><span>ส่งลิงก์ผ่าน LINE<small>เปิดช่องวางลิงก์ Google Drive</small></span>${tgl(it.link, 'f-link')}</div>
         <div class="sw"><span>ประกาศคะแนน<small>นักศึกษาเห็นเกรด/คะแนนของงานนี้</small></span>${tgl(it.release, 'f-release')}</div>
       </div>
       <button type="button" class="save" data-save="${isNew ? '1' : ''}" ${adm.busy ? 'disabled' : ''}>${adm.busy ? 'กำลังบันทึก…' : isNew ? 'เพิ่ม Assignment' : 'บันทึก'}</button>
@@ -713,7 +713,7 @@
               <button class="btn primary" data-send="${esc(it.id)}" ${linkBusy || previewMode() ? 'disabled' : ''}>${linkBusy ? 'กำลังส่ง…' : 'ส่ง'}</button></div>
             ${previewMode() ? '<p class="hint">โหมดอาจารย์: แสดงให้ดูเท่านั้น ส่งแทนนักศึกษาไม่ได้</p>' : ''}
             ${msg && !msg.ok ? `<p class="err">${esc(msg.text)}</p>` : ''}
-            <p class="hint">แชร์ไฟล์แบบ "ทุกคนที่มีลิงก์" ก่อนส่ง · สมาชิกคนใดในกลุ่มก็ส่งได้</p></div>`;
+            <p class="hint">แชร์ไฟล์แบบ "ทุกคนที่มีลิงก์" ก่อนส่ง${L.individual ? '' : ' · สมาชิกคนใดในกลุ่มก็ส่งได้'}</p></div>`;
         } else if (canSend && sub && L.state === 'open') {
           sendBox = `<div class="actions"><button class="btn" data-relink="${esc(it.id)}">ส่งลิงก์ใหม่</button></div>`;
         }
