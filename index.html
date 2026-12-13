@@ -144,6 +144,52 @@
   .send .hint { margin: 6px 0 0; font-size: .75rem; color: var(--muted); }
   .send .err { margin: 6px 0 0; font-size: .8125rem; color: var(--absent); font-weight: 600; }
   .send-ok { color: var(--present); font-weight: 600; }
+  .tabs.t3 { grid-template-columns: 1fr 1fr 1fr; }
+  .mgr .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 16px 0 0; padding: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+  .mgr .seg button { border: 0; background: none; padding: .45rem 0; border-radius: 7px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .mgr .seg button.on { background: var(--ink); color: var(--paper); }
+  .mgr .seg .cnt { display: inline-block; min-width: 1.3em; padding: 0 .3em; border-radius: 9px; background: var(--late); color: #fff; font-size: .75rem; margin-left: 4px; }
+  .mgr .bar2 { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--track); margin-top: 8px; }
+  .mgr .bar2 span { display: block; height: 100%; }
+  .mgr .box { margin-top: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+  .mgr .box > .hd { padding: 12px 14px; cursor: pointer; }
+  .mgr .box .ttl { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+  .mgr .box .ttl small { color: var(--muted); font-weight: 500; }
+  .mgr .meta { font-size: .8125rem; color: var(--muted); margin-top: 2px; }
+  .mgr .glist { border-top: 1px solid var(--line); }
+  .mgr .glist .g { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 9px 14px; border-top: 1px solid var(--line); font-size: .875rem; }
+  .mgr .glist .g:first-child { border-top: 0; }
+  .mgr .glist .g small { grid-column: 1 / -1; color: var(--muted); font-size: .75rem; }
+  .mgr .ctrl { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+  .mgr .ctrl select { flex: 1; }
+  .mgr select, .mgr input[type=text], .mgr input[type=number], .mgr input[type=datetime-local] { font: inherit; font-size: .875rem; padding: .45rem .55rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); width: 100%; }
+  .mgr .sw { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: .9rem; }
+  .mgr .sw:first-child { border-top: 0; }
+  .mgr .sw small { display: block; color: var(--muted); font-size: .75rem; }
+  .mgr .tg { position: relative; width: 44px; height: 26px; border-radius: 13px; background: #C3CCC8; border: 0; cursor: pointer; flex-shrink: 0; }
+  .mgr .tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .mgr .tg.on { background: var(--present); } .mgr .tg.on::after { left: 21px; }
+  .mgr .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .mgr .tag { font-size: .7rem; font-weight: 600; padding: 0 .45rem; border-radius: 4px; background: var(--track); color: var(--muted); }
+  .mgr .tag.g { background: #E2F1EA; color: var(--present); } .mgr .tag.y { background: #FBF0D9; color: var(--late); } .mgr .tag.p { background: #ECEAF6; color: var(--leave); }
+  .mgr .form { padding: 4px 14px 14px; border-top: 1px solid var(--line); }
+  .mgr .form label { display: block; font-size: .75rem; color: var(--muted); margin: 10px 0 3px; }
+  .mgr .form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mgr .form .two > div, .mgr .form .secs input { min-width: 0; }
+  .mgr .form .secs { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; font-size: .8125rem; margin-top: 6px; }
+  .mgr .save { width: 100%; margin-top: 14px; padding: .6rem; border: 0; border-radius: 8px; background: var(--present); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .mgr .add { width: 100%; margin-top: 12px; padding: .6rem; border: 1px dashed var(--present); border-radius: 10px; background: none; color: var(--present); font: inherit; font-weight: 600; cursor: pointer; }
+  .mgr .late-card { margin-top: 12px; background: var(--paper); border: 1px solid #EBD3A0; border-radius: 12px; padding: 12px 14px; }
+  .mgr .late-card .u { font-size: .75rem; color: var(--muted); word-break: break-all; }
+  .mgr .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .mgr .acts button { border: 0; border-radius: 8px; padding: .5rem; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .mgr .yes { background: var(--present); } .mgr .no { background: var(--absent); }
+  .mgr .lv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .mgr .lv button { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: .4rem 0; font: inherit; font-size: .8125rem; cursor: pointer; }
+  .mgr .lv button.on { background: var(--leave); border-color: var(--leave); color: #fff; font-weight: 600; }
+  .mgr .toast { margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: #E2F1EA; color: var(--present); font-size: .875rem; font-weight: 600; }
+  .mgr .toast.err { background: #FBE9E7; color: var(--absent); }
+  .mgr .mgr-sub { font-size: .875rem; font-weight: 600; margin: 18px 0 0; color: var(--muted); }
   .empty { padding: 12px 16px; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); margin: 0; }
 
   /* PDF viewer */
@@ -270,6 +316,11 @@
     showState('กำลังโหลดข้อมูล…');
     try {
       const data = await api('myAttendance');
+      if (isAdmin && !sid && data.status !== 'found' && data.status !== 'auth') {
+        if (data.course) attendance = { course: data.course };
+        renderManageOnly();
+        return;
+      }
       if (!handleStatus(data)) return;
       attendance = data;
       showScores = !!data.showScores;
@@ -295,24 +346,42 @@
         <h1>${esc(st.name)}</h1>
         <p class="num">${esc(st.id)}, ${esc(st.section)}</p>
       </header>
-      <nav class="tabs" role="tablist">
+      <nav class="tabs ${isAdmin ? 't3' : ''}" role="tablist">
         <button role="tab" id="tab-attendance" aria-selected="${tab === 'attendance'}">การเข้าเรียน</button>
         <button role="tab" id="tab-scores" aria-selected="${tab === 'scores'}">${showScores ? 'งานและคะแนน' : 'การส่งงาน'}</button>
+        ${isAdmin ? `<button role="tab" id="tab-manage" aria-selected="${tab === 'manage'}">จัดการ</button>` : ''}
       </nav>
       <div id="panel" role="tabpanel"></div>
       <button class="refresh" id="refresh">รีเฟรชข้อมูล</button>`;
     bindAdmin();
     document.getElementById('tab-attendance').onclick = () => switchTab('attendance');
     document.getElementById('tab-scores').onclick = () => switchTab('scores');
+    if (isAdmin) document.getElementById('tab-manage').onclick = () => switchTab('manage');
     document.getElementById('refresh').onclick = () => reload();
+    if (tab === 'manage' && !isAdmin) tab = 'attendance';
     switchTab(tab);
+  }
+
+  // อาจารย์ที่ไม่ได้อยู่ในรายชื่อนักศึกษา: แสดงเฉพาะแท็บจัดการ
+  function renderManageOnly(note) {
+    app.innerHTML = `
+      ${adminBar(sid)}
+      <header><p>${esc(courseText())}</p><h1>อาจารย์ผู้สอน</h1><p>${note ? esc(note) : 'โหมดอาจารย์'}</p></header>
+      <nav class="tabs" role="tablist" style="grid-template-columns:1fr"><button role="tab" aria-selected="true">จัดการ</button></nav>
+      <div id="panel" role="tabpanel"></div>`;
+    bindAdmin();
+    tab = 'manage';
+    manageView();
   }
 
   async function switchTab(name) {
     tab = name;
     document.getElementById('tab-attendance').setAttribute('aria-selected', name === 'attendance');
     document.getElementById('tab-scores').setAttribute('aria-selected', name === 'scores');
+    const tm = document.getElementById('tab-manage');
+    if (tm) tm.setAttribute('aria-selected', name === 'manage');
     const panel = document.getElementById('panel');
+    if (name === 'manage') { manageView(); return; }
     if (name === 'attendance') { panel.innerHTML = attendanceHTML(attendance); return; }
     if (!scores) {
       panel.innerHTML = '<p class="panel-loading">กำลังโหลดข้อมูลงาน…</p>';
@@ -331,6 +400,195 @@
     }
     panel.innerHTML = scoresHTML(scores);
     bindScoreActions(panel);
+  }
+
+
+  // ===== แท็บจัดการ (อาจารย์) =====
+  const adm = { seg: 'status', sec: 'all', open: null, edit: null, draft: null, toast: null, status: null, items: null, late: null, busy: false };
+  const admDT = v => { if (!v) return '-'; const [d, t] = String(v).replace('T', ' ').split(' '); return thDate(d, { weekday: 'short', day: 'numeric', month: 'short' }) + (t ? ' ' + t : ''); };
+  const isDT = v => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(String(v || ''));
+  const tgl = (on, key) => `<button type="button" class="tg ${on ? 'on' : ''}" data-tg="${key}" aria-pressed="${on}"></button>`;
+
+  async function admLoad(kind, force) {
+    if (adm[kind] && !force) return;
+    const res = await api(kind === 'status' ? 'adminStatus' : kind === 'items' ? 'adminItems' : 'adminLate');
+    if (!res.ok) throw new Error(res.message || 'โหลดไม่สำเร็จ');
+    adm[kind] = res;
+  }
+
+  async function manageView() {
+    const panel = document.getElementById('panel');
+    const kind = adm.seg;
+    if (!adm[kind]) {
+      panel.innerHTML = '<div class="mgr">' + segHTML() + '<p class="panel-loading">กำลังโหลด…</p></div>';
+      bindSeg();
+      try { await admLoad(kind); } catch (err) { panel.innerHTML = '<div class="mgr">' + segHTML() + `<p class="panel-loading">${esc(err.message)}</p></div>`; bindSeg(); return; }
+      if (tab !== 'manage' || adm.seg !== kind) return;
+    }
+    panel.innerHTML = '<div class="mgr">' + segHTML() + (adm.toast ? `<div class="toast ${adm.toast.err ? 'err' : ''}">${esc(adm.toast.text)}</div>` : '')
+      + (kind === 'status' ? admStatusHTML() : kind === 'items' ? admItemsHTML() : admLateHTML()) + '</div>';
+    bindSeg();
+    bindManage(panel);
+  }
+
+  function segHTML() {
+    const n = adm.late ? adm.late.pending.length + adm.late.levels.filter(x => x.level === '').length : 0;
+    return `<div class="seg">${[['status', 'สถานะ'], ['items', 'งาน'], ['late', 'ส่งช้า']].map(([k, t]) =>
+      `<button type="button" data-seg="${k}" class="${adm.seg === k ? 'on' : ''}">${t}${k === 'late' && n ? '<span class="cnt">' + n + '</span>' : ''}</button>`).join('')}</div>`;
+  }
+  function bindSeg() {
+    document.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { adm.seg = b.dataset.seg; adm.toast = null; manageView(); });
+  }
+
+  function admStatusHTML() {
+    const S = adm.status;
+    const secOk = r => adm.sec === 'all' || r.sec === adm.sec;
+    const unit = it => it.type === 'group' ? 'กลุ่ม' : 'คน';
+    return `<div class="ctrl"><select id="admSec"><option value="all">ทุก Section</option>${S.sections.map(s =>
+        `<option value="${s}" ${s === adm.sec ? 'selected' : ''}>Section ${s.replace('S', '')}</option>`).join('')}</select>
+        <button type="button" class="btn" id="admReload">รีเฟรช</button></div>`
+      + (S.items.length ? S.items.map(it => {
+        const rows = it.rows.filter(secOk);
+        const c = { done: 0, late: 0, wait: 0, none: 0, over: 0 };
+        rows.forEach(r => c[r.state]++);
+        const n = rows.length || 1, pct = k => (c[k] / n * 100) + '%';
+        const due = adm.sec !== 'all' ? it.dueBySec[adm.sec] : (Object.values(it.dueBySec)[0] || '');
+        const open = adm.open === it.id;
+        return `<div class="box"><div class="hd" data-open="${it.id}">
+          <div class="ttl"><span><small>${esc(it.id)}</small> ${esc(it.title)}</span><small>${open ? 'ซ่อน' : 'ดูราย' + unit(it)}</small></div>
+          <div class="meta num">ส่งแล้ว ${c.done + c.late}/${rows.length}${c.late ? ' · ส่งช้า ' + c.late : ''}${c.wait ? ' · <b style="color:var(--late)">รออนุมัติ ' + c.wait + '</b>' : ''} · ยังไม่ส่ง ${c.none + c.over}${due ? ' · กำหนดส่ง ' + admDT(due) : ''}</div>
+          <div class="bar2"><span style="width:${pct('done')};background:var(--present)"></span><span style="width:${pct('late')};background:var(--late)"></span><span style="width:${pct('wait')};background:var(--leave)"></span></div></div>
+          ${open ? `<div class="glist">${rows.map(r => `<div class="g"><span>${esc(r.label)}</span>
+            ${r.state === 'done' ? '<span class="chip st-present">ส่งแล้ว</span>' : r.state === 'late' ? '<span class="chip st-late">ส่งช้า</span>'
+              : r.state === 'wait' ? '<span class="chip" style="background:var(--leave)">รออนุมัติ</span>' : r.state === 'over' ? '<span class="chip st-absent">เลยกำหนด</span>' : '<span class="chip st-pending">ยังไม่ส่ง</span>'}
+            ${r.at ? `<small class="num">ส่งล่าสุด ${admDT(r.at)}${r.url ? ` · <a href="#" data-url-open="${esc(r.url)}">เปิดลิงก์</a>` : ''}</small>` : ''}</div>`).join('')}</div>` : ''}</div>`;
+      }).join('') : '<p class="panel-loading">ยังไม่มีงานที่แสดงให้นักศึกษาเห็น</p>');
+  }
+
+  function admForm(it, isNew) {
+    const I = adm.items;
+    const dtInput = (id, v, attr) => isDT(v) || !v
+      ? `<input type="datetime-local" id="${id}" value="${esc(v || '')}" ${attr || ''}>`
+      : `<input type="text" id="${id}" value="${esc(v)}" ${attr || ''} placeholder="เช่น Week 06">`;
+    return `<div class="form">
+      ${isNew ? `<div class="two"><div><label>รหัสงาน</label><input type="text" id="f-id" value="${esc(it.id)}"></div>
+        <div><label>ประเภท</label><select id="f-type"><option value="group">งานกลุ่ม</option><option value="individual">งานรายบุคคล</option></select></div></div>
+        <label>หมวด</label><select id="f-cat">${I.categories.filter(c => !/^(MID|FIN|ATT)$/.test(c.id)).map(c => `<option value="${esc(c.id)}" ${c.id === it.category ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}</select>` : ''}
+      <label>ชื่องาน</label><input type="text" id="f-title" value="${esc(it.title)}">
+      <label>คะแนนเต็ม</label><input type="number" id="f-max" value="${esc(it.max)}">
+      <label>เปิดรับ (ว่าง = เปิดทันที)</label>${dtInput('f-open', it.open)}
+      <label>กำหนดส่ง (ทุก Section)</label>${dtInput('f-due', it.due || it.dueText)}
+      <label>กำหนดส่งแยก Section (ว่าง = ใช้ค่าด้านบน)</label>
+      <div class="secs">${I.sections.map(s => `<span>Sec ${s.replace('S', '')}</span>${dtInput('', it.dueBySec[s] || '', `data-sd="${s}"`)}`).join('')}</div>
+      <div class="box" style="margin-top:12px">
+        <div class="sw"><span>แสดงให้นักศึกษาเห็น<small>ปิด = ซ่อนงานนี้ใน LIFF</small></span>${tgl(it.show, 'f-show')}</div>
+        <div class="sw"><span>ส่งลิงก์ผ่าน LINE<small>เปิดช่องวางลิงก์ Google Drive (งานกลุ่ม)</small></span>${tgl(it.link, 'f-link')}</div>
+        <div class="sw"><span>ประกาศคะแนน<small>นักศึกษาเห็นเกรด/คะแนนของงานนี้</small></span>${tgl(it.release, 'f-release')}</div>
+      </div>
+      <button type="button" class="save" data-save="${isNew ? '1' : ''}" ${adm.busy ? 'disabled' : ''}>${adm.busy ? 'กำลังบันทึก…' : isNew ? 'เพิ่ม Assignment' : 'บันทึก'}</button>
+      ${isNew ? '<p class="meta" style="margin-top:6px">ระบบจะเพิ่มแถวใน ScoreItems และคอลัมน์เกรดในแท็บ Group / IdvScores</p>' : ''}
+    </div>`;
+  }
+
+  function admItemsHTML() {
+    const I = adm.items, now = new Date();
+    const toD = v => isDT(v) ? new Date(v + ':00+07:00') : null;
+    return `<div class="box" style="margin-top:14px">
+        <div class="sw"><span>แสดงคะแนนใน LIFF (SHOW_SCORES)<small>ปิด = นักศึกษาเห็นเฉพาะสถานะการส่ง</small></span>${tgl(I.settings.SHOW_SCORES, 'SHOW_SCORES')}</div>
+        <div class="sw"><span>แสดงคะแนนรวมรายหมวด (SHOW_TOTALS)<small>เปิดก่อนสอบปลายภาค</small></span>${tgl(I.settings.SHOW_TOTALS, 'SHOW_TOTALS')}</div></div>`
+      + I.items.map(it => {
+        const o = toD(it.open), d = toD(it.due);
+        const state = !it.show ? ['ซ่อนอยู่', ''] : o && now < o ? ['ยังไม่เปิดรับ', 'y'] : d && now > d ? ['ปิดรับแล้ว', ''] : ['เปิดรับอยู่', 'g'];
+        return `<div class="box"><div class="hd" data-edit="${it.id}">
+          <div class="ttl"><span><small>${esc(it.id)}</small> ${esc(it.title)}</span><small>${adm.edit === it.id ? 'ปิด' : 'แก้ไข'}</small></div>
+          <div class="meta">${it.open ? 'เปิด ' + admDT(it.open) + ' · ' : ''}${it.due ? 'ปิด ' + admDT(it.due) : it.dueText ? 'กำหนดส่ง ' + esc(it.dueText) : 'ยังไม่กำหนดส่ง'}${Object.keys(it.dueBySec).length ? ' · มีกำหนดส่งแยก Section' : ''}</div>
+          <div class="tags"><span class="tag ${state[1]}">${state[0]}</span>${it.link ? '<span class="tag p">ส่งลิงก์</span>' : ''}<span class="tag ${it.release ? 'g' : ''}">${it.release ? 'ประกาศคะแนนแล้ว' : 'ยังไม่ประกาศคะแนน'}</span></div></div>
+          ${adm.edit === it.id ? admForm(it) : ''}</div>`;
+      }).join('')
+      + (adm.draft ? `<div class="box"><div class="hd" data-cancel><div class="ttl"><span>Assignment ใหม่</span><small>ยกเลิก</small></div></div>${admForm(adm.draft, true)}</div>`
+                   : '<button type="button" class="add" id="admAdd">+ เพิ่ม Assignment</button>');
+  }
+
+  function admLateHTML() {
+    const L = adm.late;
+    const lvBtns = x => `<div class="lv">${[['0', 'ไม่หัก']].concat(L.lateLevels.map((p, i) => [String(i + 1), '−' + p + '%'])).map(([v, t]) =>
+      `<button type="button" data-lv="${esc(x.item)}|${esc(x.key)}|${v}" class="${x.level === v ? 'on' : ''}" ${adm.busy ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
+    const todo = L.levels.filter(x => x.level === ''), done = L.levels.filter(x => x.level !== '');
+    return (L.pending.length ? '<p class="mgr-sub">ลิงก์ที่ส่งหลังปิดรับ รออนุมัติ</p>' + L.pending.map(q => `<div class="late-card">
+        <div style="display:flex;justify-content:space-between;font-weight:600"><span>${esc(q.key)} ${esc(q.team)}</span><small style="color:var(--muted);font-weight:500">${esc(q.item)}</small></div>
+        <div class="meta num">${esc(q.title)} · ส่ง ${admDT(q.at)}${q.late ? ' · ช้า ' + esc(q.late) : ''}</div>
+        <div class="meta">โดย ${esc(q.byName)} (${esc(q.by)})${q.share === 'domain' ? ' · แชร์เฉพาะ CMRU' : ''}</div>
+        <div class="u">${esc(q.url)} · <a href="#" data-url-open="${esc(q.url)}">เปิดดู</a></div>
+        <div class="acts"><button type="button" class="yes" data-dec="ok" data-row="${q.row}" data-item="${esc(q.item)}" data-key="${esc(q.key)}" ${adm.busy ? 'disabled' : ''}>อนุมัติ</button>
+          <button type="button" class="no" data-dec="no" data-row="${q.row}" data-item="${esc(q.item)}" data-key="${esc(q.key)}" ${adm.busy ? 'disabled' : ''}>ไม่อนุมัติ</button></div></div>`).join('') : '')
+      + (todo.length ? '<p class="mgr-sub">ส่งช้า รอเลือกระดับหักคะแนน</p>' + todo.map(x => `<div class="late-card">
+        <div style="display:flex;justify-content:space-between;font-weight:600"><span>${esc(x.key)} ${esc(x.team)}</span><small style="color:var(--muted);font-weight:500">${esc(x.item)}</small></div>
+        <div class="meta num">${esc(x.title)} · ช้า ${esc(x.lateBy)}</div>${lvBtns(x)}</div>`).join('') : '')
+      + (!L.pending.length && !todo.length ? '<p class="panel-loading">ไม่มีงานส่งช้ารอพิจารณา</p>' : '')
+      + (done.length ? `<details class="box" style="margin-top:16px"><summary class="hd" style="list-style:none"><div class="ttl"><span>เลือกระดับแล้ว (${done.length})</span><small>ดู/แก้</small></div></summary>
+          ${done.map(x => `<div class="g" style="padding:10px 14px;border-top:1px solid var(--line)"><div style="font-weight:600;font-size:.875rem">${esc(x.key)} ${esc(x.team)} · ${esc(x.item)}</div>
+          <div class="meta num">ช้า ${esc(x.lateBy)}</div>${lvBtns(x)}</div>`).join('')}</details>` : '');
+  }
+
+  async function admRun(action, extra, kind, okText) {
+    adm.busy = true; manageView();
+    try {
+      const res = await api(action, extra);
+      if (!res.ok) throw new Error(res.message || 'ไม่สำเร็จ');
+      adm[kind] = res;
+      adm.toast = { text: okText || res.message || 'บันทึกแล้ว' };
+      if (kind === 'items') adm.status = null;
+      if (kind === 'late') { adm.status = null; scores = null; }
+      return true;
+    } catch (err) { adm.toast = { err: true, text: err.message }; return false; }
+    finally { adm.busy = false; manageView(); }
+  }
+
+  function bindManage(root) {
+    const $ = s => root.querySelectorAll(s);
+    const sel = document.getElementById('admSec');
+    if (sel) sel.onchange = e => { adm.sec = e.target.value; manageView(); };
+    const rl = document.getElementById('admReload');
+    if (rl) rl.onclick = async () => { adm.status = null; manageView(); };
+    $('[data-open]').forEach(b => b.onclick = () => { adm.open = adm.open === b.dataset.open ? null : b.dataset.open; manageView(); });
+    $('[data-url-open]').forEach(a => a.onclick = e => { e.preventDefault(); liff.openWindow({ url: a.dataset.urlOpen, external: true }); });
+    $('[data-edit]').forEach(b => b.onclick = () => { adm.edit = adm.edit === b.dataset.edit ? null : b.dataset.edit; adm.draft = null; adm.toast = null; manageView(); });
+    $('[data-cancel]').forEach(b => b.onclick = () => { adm.draft = null; manageView(); });
+    const add = document.getElementById('admAdd');
+    if (add) add.onclick = () => {
+      const ids = adm.items.items.map(i => i.id).filter(i => /^GA\d+$/.test(i)).map(i => +i.slice(2));
+      adm.draft = { id: 'GA' + String((ids.length ? Math.max(...ids) : 0) + 1).padStart(2, '0'), title: '', category: 'GRP', max: 10, open: '', due: '', dueText: '', dueBySec: {}, show: true, link: true, release: false };
+      adm.edit = null; adm.toast = null; manageView();
+    };
+    $('[data-tg]').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      const k = b.dataset.tg;
+      if (k === 'SHOW_SCORES' || k === 'SHOW_TOTALS') { admRun('adminSetting', { key: k, value: !adm.items.settings[k] }, 'items'); return; }
+      b.classList.toggle('on');
+    });
+    $('[data-save]').forEach(b => b.onclick = async () => {
+      const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      const on = k => root.querySelector(`[data-tg="${k}"]`).classList.contains('on');
+      const isNew = !!b.dataset.save;
+      const dueBySec = {};
+      root.querySelectorAll('[data-sd]').forEach(i => { dueBySec[i.dataset.sd] = i.value.trim(); });
+      const due = v('f-due');
+      const item = { id: isNew ? v('f-id').toUpperCase() : adm.edit, title: v('f-title'), max: v('f-max'), open: v('f-open'),
+        due: isDT(due) ? due : '', dueText: isDT(due) ? '' : due, dueBySec: dueBySec,
+        show: on('f-show'), link: on('f-link'), release: on('f-release') };
+      if (isNew) { item.type = v('f-type'); item.category = v('f-cat'); }
+      const ok = await admRun('adminSaveItem', { item: item, isNew: isNew }, 'items');
+      if (ok) { adm.edit = null; adm.draft = null; manageView(); }
+    });
+    $('[data-dec]').forEach(b => b.onclick = () => {
+      if (b.dataset.dec === 'no' && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'กดอีกครั้งเพื่อยืนยัน'; return; }
+      admRun('adminDecide', { item: b.dataset.item, key: b.dataset.key, row: +b.dataset.row, decision: b.dataset.dec }, 'late',
+        b.dataset.dec === 'ok' ? 'อนุมัติแล้ว · เลือกระดับหักคะแนนด้านล่าง' : 'ไม่อนุมัติแล้ว');
+    });
+    $('[data-lv]').forEach(b => b.onclick = () => {
+      const [item, key, level] = b.dataset.lv.split('|');
+      admRun('adminLateLevel', { item: item, key: key, level: level }, 'late', 'บันทึกระดับหักส่งช้าแล้ว');
+    });
   }
 
   // ===== แท็บการเข้าเรียน =====
