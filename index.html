@@ -145,7 +145,7 @@
   .send .err { margin: 6px 0 0; font-size: .8125rem; color: var(--absent); font-weight: 600; }
   .send-ok { color: var(--present); font-weight: 600; }
   .tabs.t3 { grid-template-columns: 1fr 1fr 1fr; }
-  .mgr .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 16px 0 0; padding: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+  .mgr .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 16px 0 0; padding: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
   .mgr .seg button { border: 0; background: none; padding: .45rem 0; border-radius: 7px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
   .mgr .seg button.on { background: var(--ink); color: var(--paper); }
   .mgr .seg .cnt { display: inline-block; min-width: 1.3em; padding: 0 .3em; border-radius: 9px; background: var(--late); color: #fff; font-size: .75rem; margin-left: 4px; }
@@ -184,12 +184,53 @@
   .mgr .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .mgr .acts button { border: 0; border-radius: 8px; padding: .5rem; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   .mgr .yes { background: var(--present); } .mgr .no { background: var(--absent); }
+  .mgr .acts button:disabled, .mgr .pb2 button:disabled, .mgr .save:disabled { opacity: .4; cursor: default; }
   .mgr .lv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
   .mgr .lv button { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: .4rem 0; font: inherit; font-size: .8125rem; cursor: pointer; }
   .mgr .lv button.on { background: var(--leave); border-color: var(--leave); color: #fff; font-weight: 600; }
   .mgr .toast { margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: #E2F1EA; color: var(--present); font-size: .875rem; font-weight: 600; }
   .mgr .toast.err { background: #FBE9E7; color: var(--absent); }
   .mgr .mgr-sub { font-size: .875rem; font-weight: 600; margin: 18px 0 0; color: var(--muted); }
+  .mgr .chk { display: flex; gap: 16px; margin-top: 4px; }
+  .mgr .chk label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: .875rem; color: var(--ink); }
+  .mgr .pb2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .mgr .pb2 button { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: .6rem .4rem; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .mgr .pb2 button.on { border-color: var(--present); box-shadow: 0 0 0 2px var(--present) inset; }
+  .mgr .eps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .mgr .eps button { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: .25rem .65rem; font: inherit; font-size: .8125rem; color: var(--ink); cursor: pointer; }
+  .mgr .eps button.on { background: var(--ink); color: var(--paper); }
+  .mgr .rub { display: grid; grid-template-columns: 1fr 64px 32px; gap: 6px; margin-top: 6px; }
+  .mgr .rub button { border: 0; background: none; color: var(--absent); font-size: 1.1rem; cursor: pointer; }
+  .mgr .rub button:disabled { opacity: .3; }
+  .mgr .cur { font-size: 1.25rem; font-weight: 700; }
+  .mgr .g.on { background: var(--bg); font-weight: 600; }
+  .mgr .pend { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #FBF0D9; color: #6a4b07; font-size: .8125rem; }
+  /* หน้าประเมินของนักศึกษา */
+  .pcard { margin-top: 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .pcard .small { margin: 0; color: var(--muted); font-size: .875rem; }
+  .pcard .team { margin: .2rem 0 .4rem; font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
+  .pcard.center { text-align: center; padding: 32px 18px; }
+  .crit { margin-top: 16px; }
+  .crit p { margin: 0 0 6px; font-weight: 600; font-size: .9375rem; }
+  .scale { display: grid; gap: 6px; }
+  .scale button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: .6rem 0; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+  .scale button.on { background: var(--present); border-color: var(--present); color: #fff; }
+  .scale-cap { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: 3px; }
+  .pcard textarea { width: 100%; min-height: 80px; margin-top: 6px; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; font-size: .9375rem; }
+  .psend { width: 100%; margin-top: 16px; padding: .8rem; border: 0; border-radius: 10px; background: var(--present); color: #fff; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
+  .psend:disabled { opacity: .5; }
+  .pdone { color: var(--present); font-weight: 700; font-size: 1.1rem; margin: 0 0 8px; }
+  .prow { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); font-size: .9375rem; }
+  .pprog { margin-top: 12px; text-align: center; color: var(--muted); font-size: .875rem; }
+  .pmsg { margin-top: 10px; font-weight: 600; font-size: .875rem; }
+  .pmsg.ok { color: var(--present); } .pmsg.err { color: var(--absent); }
+  /* ผลประเมินจากเพื่อน */
+  .peerres { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: .8125rem; }
+  .peerres .pc { display: grid; grid-template-columns: 1fr 70px auto; gap: 8px; align-items: center; margin-top: 4px; }
+  .peerres .pb { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+  .peerres .pb span { display: block; height: 100%; background: var(--leave); }
+  .peerres ul { margin: 6px 0 0; padding-left: 1.1em; color: var(--ink); }
+  .peerres summary { cursor: pointer; color: var(--muted); margin-top: 8px; }
   .empty { padding: 12px 16px; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); margin: 0; }
 
   /* PDF viewer */
@@ -247,6 +288,7 @@
   let showScores = false;   // มาจาก CONFIG.SHOW_SCORES ใน Code.gs
   let attendance = null, scores = null;
   let linkMsg = {}, linkEdit = {}, linkDraft = {}, linkBusy = false;
+  let peerMode = false;   // เปิดจาก QR บนจอฉาย (?peer=1)
 
   // ===== เรียก API =====
   async function api(action, extra) {
@@ -312,6 +354,7 @@
 
   async function reload(newSid) {
     if (newSid !== undefined) sid = String(newSid || '').replace(/\D/g, '');
+    if (peerMode) { PR.key = ''; showState('กำลังโหลด…'); return peerLoad(); }
     attendance = null; scores = null;
     showState('กำลังโหลดข้อมูล…');
     try {
@@ -405,14 +448,17 @@
 
 
   // ===== แท็บจัดการ (อาจารย์) =====
-  const adm = { seg: 'status', sec: 'all', open: null, edit: null, draft: null, toast: null, status: null, items: null, late: null, busy: false };
+  const adm = { seg: 'status', sec: 'all', open: null, edit: null, draft: null, toast: null, status: null, items: null, late: null, busy: false,
+                peer: null, psel: { item: '', sec: '' }, prub: null, prubOpen: false };
+  let peerTimer = null;
   const admDT = v => { if (!v) return '-'; const [d, t] = String(v).replace('T', ' ').split(' '); return thDate(d, { weekday: 'short', day: 'numeric', month: 'short' }) + (t ? ' ' + t : ''); };
   const isDT = v => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(String(v || ''));
   const tgl = (on, key) => `<button type="button" class="tg ${on ? 'on' : ''}" data-tg="${key}" aria-pressed="${on}"></button>`;
 
   async function admLoad(kind, force) {
     if (adm[kind] && !force) return;
-    const res = await api(kind === 'status' ? 'adminStatus' : kind === 'items' ? 'adminItems' : 'adminLate');
+    const res = await api({ status: 'adminStatus', items: 'adminItems', late: 'adminLate', peer: 'adminPeer' }[kind],
+                          kind === 'peer' ? { item: adm.psel.item, sec: adm.psel.sec } : null);
     if (!res.ok) throw new Error(res.message || 'โหลดไม่สำเร็จ');
     adm[kind] = res;
   }
@@ -427,14 +473,16 @@
       if (tab !== 'manage' || adm.seg !== kind) return;
     }
     panel.innerHTML = '<div class="mgr">' + segHTML() + (adm.toast ? `<div class="toast ${adm.toast.err ? 'err' : ''}">${esc(adm.toast.text)}</div>` : '')
-      + (kind === 'status' ? admStatusHTML() : kind === 'items' ? admItemsHTML() : admLateHTML()) + '</div>';
+      + (kind === 'status' ? admStatusHTML() : kind === 'items' ? admItemsHTML() : kind === 'late' ? admLateHTML() : admPeerHTML()) + '</div>';
     bindSeg();
     bindManage(panel);
+    if (kind === 'peer') bindPeer(panel);
+    peerPoll();
   }
 
   function segHTML() {
     const n = adm.late ? adm.late.pending.length + adm.late.levels.filter(x => x.level === '').length : 0;
-    return `<div class="seg">${[['status', 'สถานะ'], ['items', 'งาน'], ['late', 'ส่งช้า']].map(([k, t]) =>
+    return `<div class="seg">${[['status', 'สถานะ'], ['items', 'งาน'], ['late', 'ส่งช้า'], ['peer', 'ประเมิน']].map(([k, t]) =>
       `<button type="button" data-seg="${k}" class="${adm.seg === k ? 'on' : ''}">${t}${k === 'late' && n ? '<span class="cnt">' + n + '</span>' : ''}</button>`).join('')}</div>`;
   }
   function bindSeg() {
@@ -485,7 +533,14 @@
         <div class="sw"><span>แสดงให้นักศึกษาเห็น<small>ปิด = ซ่อนงานนี้ใน LIFF</small></span>${tgl(it.show, 'f-show')}</div>
         <div class="sw"><span>ส่งลิงก์ผ่าน LINE<small>เปิดช่องวางลิงก์ Google Drive</small></span>${tgl(it.link, 'f-link')}</div>
         <div class="sw"><span>ประกาศคะแนน<small>นักศึกษาเห็นเกรด/คะแนนของงานนี้</small></span>${tgl(it.release, 'f-release')}</div>
+        ${isNew || it.type === 'group' ? `<div class="sw"><span>ให้เพื่อนประเมิน<small>ใช้รีโมทในแท็บ "ประเมิน" (งานกลุ่ม)</small></span>${tgl(it.peerWeight > 0, 'f-peer')}</div>` : ''}
       </div>
+      <label>ลิงก์ที่รับ</label>
+      <div class="chk"><label><input type="checkbox" id="f-lt-drive" ${(it.linkTypes || ['drive']).indexOf('drive') >= 0 ? 'checked' : ''}> Google Drive</label>
+        <label><input type="checkbox" id="f-lt-canva" ${(it.linkTypes || []).indexOf('canva') >= 0 ? 'checked' : ''}> Canva</label></div>
+      ${isNew || it.type === 'group' ? `<div class="two"><div><label>คะแนนจากเพื่อน (%)</label><input type="number" id="f-pw" value="${esc(it.peerWeight || 30)}"></div>
+        <div><label>คะแนนร่วมประเมิน (เต็ม)</label><input type="number" id="f-pm" value="${esc(it.peerPart ? it.peerPart.max : 0)}"></div></div>
+        <p class="meta" style="margin-top:4px">ใช้เมื่อเปิด "ให้เพื่อนประเมิน" · คะแนนร่วมประเมิน 0 = ไม่มี${it.peerPart ? ' · อยู่ในงาน ' + esc(it.peerPart.id) : ' · ระบบจะเพิ่มงาน PE ในหมวดงานรายบุคคล'}</p>` : ''}
       <button type="button" class="save" data-save="${isNew ? '1' : ''}" ${adm.busy ? 'disabled' : ''}>${adm.busy ? 'กำลังบันทึก…' : isNew ? 'เพิ่ม Assignment' : 'บันทึก'}</button>
       ${isNew ? '<p class="meta" style="margin-top:6px">ระบบจะเพิ่มแถวใน ScoreItems และคอลัมน์เกรดในแท็บ Group / IdvScores</p>' : ''}
     </div>`;
@@ -503,7 +558,7 @@
         return `<div class="box"><div class="hd" data-edit="${it.id}">
           <div class="ttl"><span><small>${esc(it.id)}</small> ${esc(it.title)}</span><small>${adm.edit === it.id ? 'ปิด' : 'แก้ไข'}</small></div>
           <div class="meta">${it.open ? 'เปิด ' + admDT(it.open) + ' · ' : ''}${it.due ? 'ปิด ' + admDT(it.due) : it.dueText ? 'กำหนดส่ง ' + esc(it.dueText) : 'ยังไม่กำหนดส่ง'}${Object.keys(it.dueBySec).length ? ' · มีกำหนดส่งแยก Section' : ''}</div>
-          <div class="tags"><span class="tag ${state[1]}">${state[0]}</span>${it.link ? '<span class="tag p">ส่งลิงก์</span>' : ''}<span class="tag ${it.release ? 'g' : ''}">${it.release ? 'ประกาศคะแนนแล้ว' : 'ยังไม่ประกาศคะแนน'}</span></div></div>
+          <div class="tags"><span class="tag ${state[1]}">${state[0]}</span>${it.link ? '<span class="tag p">ส่งลิงก์' + ((it.linkTypes || []).indexOf('canva') >= 0 ? ((it.linkTypes || []).indexOf('drive') >= 0 ? ' Drive/Canva' : ' Canva') : '') + '</span>' : ''}${it.peerWeight > 0 ? '<span class="tag p">เพื่อนประเมิน ' + it.peerWeight + '%</span>' : ''}<span class="tag ${it.release ? 'g' : ''}">${it.release ? 'ประกาศคะแนนแล้ว' : 'ยังไม่ประกาศคะแนน'}</span></div></div>
           ${adm.edit === it.id ? admForm(it) : ''}</div>`;
       }).join('')
       + (adm.draft ? `<div class="box"><div class="hd" data-cancel><div class="ttl"><span>Assignment ใหม่</span><small>ยกเลิก</small></div></div>${admForm(adm.draft, true)}</div>`
@@ -537,12 +592,120 @@
       const res = await api(action, extra);
       if (!res.ok) throw new Error(res.message || 'ไม่สำเร็จ');
       adm[kind] = res;
-      adm.toast = { text: okText || res.message || 'บันทึกแล้ว' };
+      adm.toast = okText === null && !res.message ? null : { text: okText || res.message || 'บันทึกแล้ว' };
+      if (kind === 'peer') { adm.psel = { item: res.item || '', sec: res.sec || '' }; }
       if (kind === 'items') adm.status = null;
       if (kind === 'late') { adm.status = null; scores = null; }
       return true;
     } catch (err) { adm.toast = { err: true, text: err.message }; return false; }
     finally { adm.busy = false; manageView(); }
+  }
+
+  // ===== รีโมทจอฉายประเมิน (แท็บจัดการ → ประเมิน) =====
+  const KIND_TH = { video: 'วิดีโอ (Drive)', folder: 'โฟลเดอร์ (Drive)', canva: 'Canva', pdf: 'PDF (Drive)', doc: 'Google Docs/Slides',
+                    drive: 'ไฟล์ Drive', pending: 'ลิงก์รออนุมัติ', none: 'ยังไม่ส่ง' };
+  function admPeerHTML() {
+    const P = adm.peer, dis = adm.busy ? 'disabled' : '';
+    if (!P.items.length) return '<p class="panel-loading">ยังไม่มีงานที่เปิดให้เพื่อนประเมิน<br>เปิดได้ที่ งาน → แก้ไข → "ให้เพื่อนประเมิน"</p>';
+    const S = P.state || {}, C = P.current, R = P.rubric;
+    const list = adm.prub || R.list;
+    const sum = R.list.reduce((a, c) => a + c.max, 0);
+    let h = `<div class="ctrl"><select id="pItem">${P.items.map(i => `<option value="${esc(i.id)}" ${i.id === P.item ? 'selected' : ''}>${esc(i.id)} ${esc(i.title)}</option>`).join('')}</select>
+      <select id="pSec" style="flex:0 0 7.5rem">${P.sections.map(s => `<option value="${s}" ${s === P.sec ? 'selected' : ''}>Sec ${s.replace('S', '')}</option>`).join('')}</select></div>`;
+    h += `<details class="box" id="pRubBox" ${adm.prubOpen ? 'open' : ''}><summary class="hd" style="list-style:none"><div class="ttl"><span>เกณฑ์ประเมิน (${R.list.length} ข้อ · เต็ม ${sum})</span><small>${adm.prubOpen ? 'ซ่อน' : 'ดู/แก้'}</small></div>
+        <div class="meta">${R.locked ? 'มีผู้ประเมินแล้ว แก้ได้เฉพาะชื่อเกณฑ์' : R.saved ? 'แก้ได้จนกว่าจะเริ่มประเมิน' : 'ค่าเริ่มต้น แก้ได้ก่อนเริ่มประเมิน'}</div></summary>
+      <div class="form">${list.map((c, i) => `<div class="rub"><input type="text" data-rn="${i}" value="${esc(c.name)}" placeholder="ชื่อเกณฑ์">
+          <select data-rm="${i}" ${R.locked ? 'disabled' : ''}>${[3, 4, 5, 10].map(n => `<option value="${n}" ${n === c.max ? 'selected' : ''}>1–${n}</option>`).join('')}</select>
+          <button type="button" data-rx="${i}" ${R.locked || list.length < 2 ? 'disabled' : ''} aria-label="ลบ">×</button></div>`).join('')}
+        ${R.locked ? '' : '<button type="button" class="add" id="pAddCrit">+ เพิ่มเกณฑ์</button>'}
+        <button type="button" class="save" id="pSaveRub" ${dis}>บันทึกเกณฑ์</button></div></details>`;
+    if (C) {
+      const eps = C.episodes || [];
+      h += `<div class="box" style="padding:12px 14px">
+        <div class="meta">${esc(P.item)} · กลุ่มที่ ${C.index}/${P.groups.length}</div>
+        <div class="cur">กลุ่ม ${esc(C.no)} · ${esc(C.team || C.code)}</div>
+        <div class="meta">ผลงาน: <span class="tag">${KIND_TH[C.kind] || C.kind}</span>${C.error ? ' <span class="warn">' + esc(C.error) + '</span>' : ''}</div>
+        ${C.pending ? `<div class="pend">ส่งหลังปิดรับ ${admDT(C.pending.at)} โดย ${esc(C.pending.byName || C.pending.by)} · <b>รออนุมัติ</b>
+            <div class="u" style="word-break:break-all;margin-top:4px">${esc(C.pending.url)}</div>
+            <div class="acts"><button type="button" class="yes" data-pdec="ok" ${dis}>อนุมัติ</button><button type="button" class="no" data-pdec="no" ${dis}>ไม่อนุมัติ</button></div>
+            <div style="margin-top:6px">อนุมัติแล้วเลือกระดับหักส่งช้าได้ในแท็บ "ส่งช้า"</div></div>` : ''}
+        <div class="pb2"><button type="button" data-pmode="work" class="${S.mode === 'work' ? 'on' : ''}" ${dis}>▶ แสดงผลงาน</button>
+          <button type="button" data-pmode="eval" class="${S.mode === 'eval' ? 'on' : ''}" ${dis}>▦ หน้าประเมิน (QR)</button></div>
+        ${C.kind === 'folder' && eps.length ? `<div class="meta" style="margin-top:10px">เลือกตอน (${eps.length} ไฟล์)</div><div class="eps">${eps.map((e, i) =>
+            `<button type="button" data-pep="${i}" class="${(S.ep || 0) === i ? 'on' : ''}" title="${esc(e.name)}" ${dis}>${i + 1}</button>`).join('')}</div>
+            <div class="meta">${esc((eps[S.ep || 0] || eps[0]).name)}</div>` : ''}
+        <div style="margin-top:12px;font-size:.9375rem">ประเมินแล้ว <b class="num" id="pCnt">${P.count}</b> / ${P.total} คน
+          <span class="tag ${S.open ? 'g' : ''}">${S.open ? 'เปิดรับอยู่' : 'ไม่ได้เปิดรับ'}</span></div>
+        <div class="acts"><button type="button" class="yes" data-popen="1" ${dis || (S.open ? 'disabled' : '')}>เปิดรับประเมิน</button>
+          <button type="button" class="no" data-popen="0" ${dis || (!S.open ? 'disabled' : '')}>ปิดกลุ่มนี้</button></div>
+        <button type="button" class="save" style="background:var(--ink)" id="pNext" ${dis}>กลุ่มถัดไป →</button></div>`;
+    } else {
+      h += '<p class="mgr-sub">เลือกกลุ่มด้านล่างเพื่อแสดงบนจอฉาย</p>';
+    }
+    h += `<div class="box"><div class="glist">${P.groups.map(g => {
+        const on = C && C.code === g.code;
+        return `<div class="g ${on ? 'on' : ''}" data-pg="${esc(g.code)}" style="cursor:pointer"><span>${on ? '▸ ' : ''}กลุ่ม ${esc(g.no)} · ${esc(g.team || g.code)}</span>
+          <span class="meta num">${on && S.open ? 'กำลังประเมิน' : g.opened ? 'ประเมิน ' + g.count + ' คน' : ''}</span>
+          <small>${g.pending ? '<b style="color:var(--late)">ลิงก์รออนุมัติ</b> · ' : ''}${KIND_TH[g.kind] || g.kind}</small></div>`;
+      }).join('') || '<p class="empty">ไม่มีกลุ่มใน Section นี้</p>'}</div></div>`;
+    if (S.target) h += `<button type="button" class="add" id="pEnd" style="border-color:var(--muted);color:var(--muted)" ${dis}>จบการประเมิน (จอฉายกลับหน้าเริ่มต้น)</button>`;
+    return h;
+  }
+
+  function peerSet(patch) { return admRun('adminPeerSet', { patch: patch }, 'peer', null); }
+
+  function bindPeer(root) {
+    const P = adm.peer;
+    if (!P || !P.items.length) return;
+    const $1 = id => document.getElementById(id);
+    $1('pItem').onchange = e => { adm.psel = { item: e.target.value, sec: P.sec }; adm.peer = null; adm.prub = null; manageView(); };
+    $1('pSec').onchange = e => { adm.psel = { item: P.item, sec: e.target.value }; adm.peer = null; manageView(); };
+    const box = $1('pRubBox');
+    box.ontoggle = () => { adm.prubOpen = box.open; if (box.open && !adm.prub) adm.prub = P.rubric.list.map(c => Object.assign({}, c)); };
+    const draft = () => adm.prub || (adm.prub = P.rubric.list.map(c => Object.assign({}, c)));
+    root.querySelectorAll('[data-rn]').forEach(i => i.oninput = () => { draft()[+i.dataset.rn].name = i.value; });
+    root.querySelectorAll('[data-rm]').forEach(i => i.onchange = () => { draft()[+i.dataset.rm].max = +i.value; });
+    root.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { draft().splice(+b.dataset.rx, 1); manageView(); });
+    const add = $1('pAddCrit');
+    if (add) add.onclick = () => { draft().push({ name: '', max: 5 }); manageView(); };
+    $1('pSaveRub').onclick = async () => {
+      const ok = await admRun('adminPeerRubric', { item: P.item, list: draft() }, 'peer');
+      if (ok) adm.prub = null;
+    };
+    root.querySelectorAll('[data-pg]').forEach(r => r.onclick = () => peerSet({ item: P.item, sec: P.sec, target: r.dataset.pg }));
+    root.querySelectorAll('[data-pmode]').forEach(b => b.onclick = () => peerSet({ mode: b.dataset.pmode }));
+    root.querySelectorAll('[data-pep]').forEach(b => b.onclick = () => peerSet({ ep: +b.dataset.pep }));
+    root.querySelectorAll('[data-popen]').forEach(b => b.onclick = () => peerSet({ open: b.dataset.popen === '1' }));
+    const nx = $1('pNext');
+    if (nx) nx.onclick = () => peerSet({ next: true });
+    root.querySelectorAll('[data-pdec]').forEach(b => b.onclick = () => {
+      if (b.dataset.pdec === 'no' && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'กดอีกครั้งเพื่อยืนยัน'; return; }
+      admRun('adminPeerDecide', { item: P.item, sec: P.sec, key: P.current.code, row: P.current.pending.row, decision: b.dataset.pdec }, 'peer')
+        .then(ok => { if (ok) { adm.late = null; adm.status = null; scores = null; } });
+    });
+    const end = $1('pEnd');
+    if (end) end.onclick = () => {
+      if (!end.dataset.sure) { end.dataset.sure = '1'; end.textContent = 'กดอีกครั้งเพื่อจบการประเมิน'; return; }
+      peerSet({ end: true });
+    };
+  }
+
+  // นับจำนวนผู้ประเมินระหว่างเปิดรับ (ทุก 4 วินาที)
+  function peerPoll() {
+    clearTimeout(peerTimer);
+    if (tab !== 'manage' || adm.seg !== 'peer' || !adm.peer || !adm.peer.state || !adm.peer.state.open) return;
+    peerTimer = setTimeout(async () => {
+      if (tab !== 'manage' || adm.seg !== 'peer' || adm.busy) return peerPoll();
+      try {
+        const r = await api('adminPeerCount');
+        if (r.ok && adm.peer) {
+          adm.peer.count = r.count;
+          const el = document.getElementById('pCnt');
+          if (el) el.textContent = r.count;
+        }
+      } catch (e) {}
+      peerPoll();
+    }, 4000);
   }
 
   function bindManage(root) {
@@ -558,7 +721,8 @@
     const add = document.getElementById('admAdd');
     if (add) add.onclick = () => {
       const ids = adm.items.items.map(i => i.id).filter(i => /^GA\d+$/.test(i)).map(i => +i.slice(2));
-      adm.draft = { id: 'GA' + String((ids.length ? Math.max(...ids) : 0) + 1).padStart(2, '0'), title: '', category: 'GRP', max: 10, open: '', due: '', dueText: '', dueBySec: {}, show: true, link: true, release: false };
+      adm.draft = { id: 'GA' + String((ids.length ? Math.max(...ids) : 0) + 1).padStart(2, '0'), title: '', category: 'GRP', max: 10, open: '', due: '', dueText: '', dueBySec: {}, show: true, link: true, release: false,
+                    linkTypes: ['drive'], peerWeight: 0, peerPart: null };
       adm.edit = null; adm.toast = null; manageView();
     };
     $('[data-tg]').forEach(b => b.onclick = e => {
@@ -577,6 +741,14 @@
       const item = { id: isNew ? v('f-id').toUpperCase() : adm.edit, title: v('f-title'), max: v('f-max'), open: v('f-open'),
         due: isDT(due) ? due : '', dueText: isDT(due) ? '' : due, dueBySec: dueBySec,
         show: on('f-show'), link: on('f-link'), release: on('f-release') };
+      const chk = id => { const el = document.getElementById(id); return !!(el && el.checked); };
+      item.linkTypes = ['drive', 'canva'].filter(t => chk('f-lt-' + t));
+      if (!item.linkTypes.length) item.linkTypes = ['drive'];
+      if (root.querySelector('[data-tg="f-peer"]')) {
+        const peerOn = on('f-peer');
+        item.peerWeight = peerOn ? (Number(v('f-pw')) || 30) : 0;
+        item.peerPartMax = peerOn ? (Number(v('f-pm')) || 0) : 0;
+      }
       if (isNew) { item.type = v('f-type'); item.category = v('f-cat'); }
       const ok = await admRun('adminSaveItem', { item: item, isNew: isNew }, 'items');
       if (ok) { adm.edit = null; adm.draft = null; manageView(); }
@@ -708,13 +880,17 @@
         const showForm = canSend && (!sub || linkEdit[it.id] || L.state === 'closed' || previewMode());
         if (!L.hasGroup) lines.push('<span class="warn">ไม่พบกลุ่มของคุณ กรุณาแจ้งอาจารย์</span>');
         if (showForm) {
+          const T = L.types || ['drive'], tD = T.indexOf('drive') >= 0, tC = T.indexOf('canva') >= 0;
+          const what = tD && tC ? 'ลิงก์ Google Drive (PDF) หรือ Canva' : tC ? 'ลิงก์ Canva แบบดูอย่างเดียว' : 'ลิงก์ Google Drive ของงาน (ไฟล์หรือโฟลเดอร์)';
+          const hint = [tD ? (tC ? 'PDF: อัปโหลดขึ้น Drive แล้วแชร์ "ทุกคนที่มีลิงก์"' : 'แชร์ไฟล์แบบ "ทุกคนที่มีลิงก์" ก่อนส่ง') : '',
+                        tC ? 'Canva: แชร์ → ลิงก์แบบดูอย่างเดียว (/view)' : ''].filter(Boolean).join(' · ');
           sendBox = `<div class="send">
-            <label>${L.state === 'closed' ? 'ส่งหลังปิดรับ (ต้องรอผู้สอนอนุมัติ)' : sub ? 'ส่งลิงก์ใหม่ (จะใช้ลิงก์ล่าสุด)' : 'ลิงก์ Google Drive ของงาน (ไฟล์หรือโฟลเดอร์)'}</label>
-            <div class="row"><input data-url="${esc(it.id)}" inputmode="url" placeholder="https://drive.google.com/…" value="${esc(linkDraft[it.id] || '')}" ${previewMode() ? 'disabled' : ''}>
+            <label>${L.state === 'closed' ? 'ส่งหลังปิดรับ (ต้องรอผู้สอนอนุมัติ)' : sub ? 'ส่งลิงก์ใหม่ (จะใช้ลิงก์ล่าสุด)' : what}</label>
+            <div class="row"><input data-url="${esc(it.id)}" inputmode="url" placeholder="${tC && !tD ? 'https://www.canva.com/design/…/view' : 'https://drive.google.com/…'}" value="${esc(linkDraft[it.id] || '')}" ${previewMode() ? 'disabled' : ''}>
               <button class="btn primary" data-send="${esc(it.id)}" ${linkBusy || previewMode() ? 'disabled' : ''}>${linkBusy ? 'กำลังส่ง…' : 'ส่ง'}</button></div>
             ${previewMode() ? '<p class="hint">โหมดอาจารย์: แสดงให้ดูเท่านั้น ส่งแทนนักศึกษาไม่ได้</p>' : ''}
             ${msg && !msg.ok ? `<p class="err">${esc(msg.text)}</p>` : ''}
-            <p class="hint">แชร์ไฟล์แบบ "ทุกคนที่มีลิงก์" ก่อนส่ง${L.individual ? '' : ' · สมาชิกคนใดในกลุ่มก็ส่งได้'}</p></div>`;
+            <p class="hint">${hint}${L.individual ? '' : ' · สมาชิกคนใดในกลุ่มก็ส่งได้'}</p></div>`;
         } else if (canSend && sub && L.state === 'open') {
           sendBox = `<div class="actions"><button class="btn" data-relink="${esc(it.id)}">ส่งลิงก์ใหม่</button></div>`;
         }
@@ -733,6 +909,9 @@
       if (it.raw !== null && it.final !== null && it.final !== it.raw) lines.push(`คะแนนก่อนหัก ${fmtNum(it.raw)}/${fmtNum(it.max)}, หักส่งช้า ${it.late ? it.late.pct : ''}% เหลือ ${fmtNum(it.final)}`);
       if (catTotal && it.earned !== null && it.points !== null) lines.push(`คิดเป็น ${fmtNum(it.earned)} จาก ${fmtNum(it.points)} คะแนนของหมวด`);
       if (it.note) lines.push(`ความเห็นผู้สอน: ${esc(it.note)}`);
+      if (it.part) lines.push(`ร่วมประเมินผลงานเพื่อน ${it.part.done} จาก ${it.part.open} กลุ่ม`);
+      if (it.peer && it.peer.teacher !== null && it.raw !== null)
+        lines.push(`รวมคะแนน: อาจารย์ ${fmtNum(it.peer.teacher)} × ${100 - it.peer.weight}% + เพื่อน ${fmtNum(it.peer.scaled)} × ${it.peer.weight}% = ${fmtNum(it.raw)}/${fmtNum(it.max)}`);
     } else if (it.released) {
       score = '<small>–</small>';
       lines.push('ยังไม่มีคะแนนของงานนี้');
@@ -746,12 +925,19 @@
     if (sub && sub.file && sub.file.isPdf && !sub.file.error) btns.push(`<button class="btn primary" data-pdf="${esc(it.id)}" data-title="${esc(it.title)}">ดู PDF</button>`);
     if (sub && sub.url) btns.push(`<button class="btn" data-open="${esc(sub.url)}">เปิดลิงก์งาน</button>`);
 
+    // ผลประเมินจากเพื่อน (ไม่ระบุชื่อผู้ประเมิน)
+    const pr = showScores && it.released ? it.peer : null;
+    const peerBox = pr ? `<div class="peerres"><b>คะแนนจากเพื่อน</b> ${pr.n} คน · เฉลี่ย ${fmtNum(pr.avg)}/${pr.max}
+        ${pr.criteria.map(c => `<div class="pc"><span>${esc(c.name)}</span><span class="pb"><span style="width:${c.avg ? c.avg / c.max * 100 : 0}%"></span></span><b class="num">${c.avg === null ? '–' : fmtNum(c.avg)}/${c.max}</b></div>`).join('')}
+        ${pr.comments.length ? `<details><summary>ความเห็นจากเพื่อน (${pr.comments.length})</summary><ul>${pr.comments.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}</div>` : '';
+
     return `<li class="item">
       <div class="item-head">
         <span class="item-title"><small>${esc(it.id)}</small>${esc(it.title)}</span>
         <span class="item-score num">${score}</span>
       </div>
       ${lines.map(l => `<p class="item-line num">${l}</p>`).join('')}
+      ${peerBox}
       ${btns.length ? `<div class="actions">${btns.join('')}</div>` : ''}
       ${sendBox}
     </li>`;
@@ -850,6 +1036,109 @@
     linkBusy = false; rerenderScores();
   }
 
+  // ===== หน้าประเมินผลงานเพื่อน (สแกน QR บนจอฉาย) =====
+  const PR = { d: null, key: '', sel: [], comment: '', edit: false, busy: false, msg: null, v: null };
+
+  async function peerLoad() {
+    let d;
+    try { d = await api('peerForm'); } catch (err) { showState('โหลดไม่สำเร็จ: ' + esc(err.message)); return false; }
+    if (!handleStatus(d)) return false;
+    const key = [d.view, d.item ? d.item.id : '', d.target ? d.target.code : ''].join('|');
+    if (key !== PR.key) {
+      PR.key = key; PR.edit = false; PR.msg = null;
+      PR.sel = d.mine ? d.mine.scores.slice() : [];
+      PR.comment = d.mine ? d.mine.comment : '';
+    }
+    PR.d = d; PR.v = d.v;
+    peerRender();
+    return true;
+  }
+
+  function peerRender() {
+    const d = PR.d;
+    const head = `${adminBar(d.previewOf)}
+      <header><p>${esc(d.course ? [d.course.code, d.course.name].join(' ') : '')}</p><h1>${esc(d.student.name)}</h1>
+        <p class="num">${esc(d.student.id)}, ${esc(d.student.section)}</p></header>
+      <nav class="tabs" style="grid-template-columns:1fr"><button aria-selected="true">ประเมินผลงานเพื่อน</button></nav>`;
+    const T = d.target, title = d.item ? `${esc(d.item.id)} ${esc(d.item.title)}` : '';
+    const prog = d.progress && d.progress.open ? `<p class="pprog">ประเมินแล้ว ${d.progress.done} จาก ${d.progress.open} กลุ่ม</p>` : '';
+    let body = '';
+    if (d.view === 'idle') {
+      body = `<div class="pcard center"><p class="team" style="font-size:1.25rem">ยังไม่เปิดการประเมิน</p>
+        <p class="small">หน้านี้จะเปลี่ยนเองเมื่ออาจารย์เปิดประเมินใน Section ของคุณ</p></div>`;
+    } else if (d.view === 'own') {
+      body = `<div class="pcard center"><p class="small">${title}</p><p class="small" style="margin-top:10px">ตอนนี้เป็นผลงานของกลุ่มคุณ</p>
+        <p class="team">${esc(T.team || T.code)}</p><p class="small">ไม่ต้องประเมินกลุ่มตัวเอง รอกลุ่มถัดไป</p></div>${prog}`;
+    } else if (d.view === 'wait') {
+      body = `<div class="pcard center"><p class="small">${title}</p><p class="small" style="margin-top:10px">ถัดไป</p>
+        <p class="team">กลุ่ม ${esc(T.no)} · ${esc(T.team || T.code)}</p><p class="small">รออาจารย์เปิดรับประเมิน</p>
+        ${PR.msg ? `<p class="pmsg ${PR.msg.ok ? 'ok' : 'err'}">${esc(PR.msg.text)}</p>` : ''}</div>${prog}`;
+    } else if (d.mine && !PR.edit) {
+      body = `<div class="pcard"><p class="small">${title}</p><p class="team">กลุ่ม ${esc(T.no)} · ${esc(T.team || T.code)}</p>
+        <p class="pdone">✓ ส่งผลประเมินแล้ว</p>
+        ${d.rubric.map((c, i) => `<div class="prow"><span>${esc(c.name)}</span><b class="num">${d.mine.scores[i] || '-'} / ${c.max}</b></div>`).join('')}
+        ${d.mine.comment ? `<div class="prow" style="display:block"><span class="small">ความเห็น</span><br>${esc(d.mine.comment)}</div>` : ''}
+        <button type="button" class="btn" id="pEdit" style="margin-top:12px">แก้ไข</button>
+        <p class="small" style="margin-top:6px">แก้ไขได้จนกว่าอาจารย์จะปิดการประเมินกลุ่มนี้</p></div>${prog}`;
+    } else {
+      const ready = d.rubric.every((c, i) => PR.sel[i] >= 1);
+      body = `<div class="pcard"><p class="small">${title}</p><p class="team">กลุ่ม ${esc(T.no)} · ${esc(T.team || T.code)}</p>
+        ${d.rubric.map((c, i) => `<div class="crit"><p>${i + 1}. ${esc(c.name)}</p>
+          <div class="scale" style="grid-template-columns:repeat(${c.max},1fr)">${Array.from({ length: c.max }, (_, k) => k + 1).map(v =>
+            `<button type="button" data-ps="${i}|${v}" class="${PR.sel[i] === v ? 'on' : ''}">${v}</button>`).join('')}</div>
+          <div class="scale-cap"><span>น้อย</span><span>มาก</span></div></div>`).join('')}
+        <div class="crit"><p>ความเห็นถึงกลุ่มนี้ (ไม่บังคับ · ไม่ระบุชื่อผู้ประเมิน)</p><textarea id="pComment" maxlength="500">${esc(PR.comment)}</textarea></div>
+        <button type="button" class="psend" id="pSend" ${!ready || PR.busy || previewMode() ? 'disabled' : ''}>${PR.busy ? 'กำลังส่ง…' : d.mine ? 'บันทึกการแก้ไข' : 'ส่งผลประเมิน'}</button>
+        ${previewMode() ? '<p class="small" style="margin-top:6px">โหมดอาจารย์: แสดงให้ดูเท่านั้น</p>' : ''}
+        ${PR.msg ? `<p class="pmsg ${PR.msg.ok ? 'ok' : 'err'}">${esc(PR.msg.text)}</p>` : ''}</div>${prog}`;
+    }
+    app.innerHTML = head + body;
+    bindAdmin();
+    app.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => {
+      const [i, v] = b.dataset.ps.split('|').map(Number);
+      PR.sel[i] = v; PR.msg = null; peerRender();
+    });
+    const cm = document.getElementById('pComment');
+    if (cm) cm.oninput = () => { PR.comment = cm.value; };
+    const ed = document.getElementById('pEdit');
+    if (ed) ed.onclick = () => { PR.edit = true; PR.msg = null; peerRender(); };
+    const sd = document.getElementById('pSend');
+    if (sd) sd.onclick = peerSend;
+  }
+
+  async function peerSend() {
+    const d = PR.d;
+    PR.busy = true; PR.msg = null; peerRender();
+    try {
+      const res = await api('peerSubmit', { item: d.item.id, target: d.target.code, scores: PR.sel, comment: PR.comment });
+      if (res.ok && res.status === 'found') {
+        PR.d = res; PR.v = res.v; PR.edit = false; PR.msg = { ok: true, text: res.message };
+        PR.key = [res.view, res.item ? res.item.id : '', res.target ? res.target.code : ''].join('|');
+        PR.busy = false; peerRender(); return;
+      }
+      PR.msg = { ok: false, text: res.message || 'ส่งไม่สำเร็จ' };
+      PR.busy = false;
+      if (res.closed) { await peerLoad(); PR.msg = { ok: false, text: res.message }; }
+      peerRender();
+    } catch (err) {
+      PR.busy = false; PR.msg = { ok: false, text: 'ส่งไม่สำเร็จ กรุณาลองใหม่' }; peerRender();
+    }
+  }
+
+  // ถามเลขสถานะจอฉายทุก 4 วินาที (ไม่ส่ง token) เปลี่ยนเมื่อไรค่อยโหลดใหม่
+  function peerWatch() {
+    setTimeout(async () => {
+      if (!document.hidden && !PR.busy && PR.d) {
+        try {
+          const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                           body: JSON.stringify({ action: 'peerPoll' }) }).then(x => x.json());
+          if (r.ok && r.v !== PR.v) await peerLoad();
+        } catch (e) {}
+      }
+      peerWatch();
+    }, 4000);
+  }
+
   // ===== PDF viewer (pdf.js) =====
   function loadPdfJs() {
     if (window.pdfjsLib) return Promise.resolve();
@@ -901,6 +1190,9 @@
     try {
       await liff.init({ liffId: LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+      const q = new URLSearchParams(location.search);
+      peerMode = q.get('peer') === '1' || /peer=1/.test(q.get('liff.state') || '');
+      if (peerMode) { document.title = 'ประเมินผลงานเพื่อน'; await peerLoad(); peerWatch(); return; }
       await reload();
     } catch (err) {
       showState('เปิดหน้าไม่สำเร็จ: ' + esc(err.message) + '<br>กรุณาเปิดจากลิงก์ใน LINE');
